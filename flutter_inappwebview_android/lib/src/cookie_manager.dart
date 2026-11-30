@@ -103,6 +103,12 @@ class AndroidCookieManager extends PlatformCookieManager
     args.putIfAbsent('isSecure', () => isSecure);
     args.putIfAbsent('isHttpOnly', () => isHttpOnly);
     args.putIfAbsent('sameSite', () => sameSite?.toNativeValue());
+    // [WebSpace fork patch] Scopes the write to the jar of the profile the
+    // webview is bound to; without it a container's cookie lands in the
+    // default jar the container never reads.
+    if (webViewController != null) {
+      args.putIfAbsent('webViewId', () => webViewController.id);
+    }
 
     return await channel?.invokeMethod<bool>('setCookie', args) ?? false;
   }
