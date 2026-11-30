@@ -235,6 +235,10 @@ class AndroidCookieManager extends PlatformCookieManager
     args.putIfAbsent('url', () => url.toString());
     args.putIfAbsent('domain', () => domain);
     args.putIfAbsent('path', () => path);
+    // [WebSpace fork patch] As setCookie's: the jar of the webview's profile.
+    if (webViewController != null) {
+      args.putIfAbsent('webViewId', () => webViewController.id);
+    }
     return await channel?.invokeMethod<bool>('deleteCookies', args) ?? false;
   }
 

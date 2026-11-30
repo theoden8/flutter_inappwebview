@@ -113,7 +113,8 @@ public class MyCookieManager extends ChannelDelegateImpl {
           String url = (String) call.argument("url");
           String domain = (String) call.argument("domain");
           String path = (String) call.argument("path");
-          deleteCookies(url, domain, path, result);
+          Object webViewId = call.argument("webViewId");
+          deleteCookies(url, domain, path, webViewId, result);
         }
         break;
       case "deleteAllCookies":
@@ -421,15 +422,22 @@ public class MyCookieManager extends ChannelDelegateImpl {
   }
 
   public void deleteCookies(String url, String domain, String path, final MethodChannel.Result result) {
-    cookieManager = getCookieManager();
-    if (cookieManager == null) {
+    deleteCookies(url, domain, path, null, result);
+  }
+
+  // [WebSpace fork patch] webViewId-scoped overload, as deleteCookie's.
+  public void deleteCookies(String url, String domain, String path,
+                            @Nullable Object webViewId, final MethodChannel.Result result) {
+    // LOCAL on purpose — see the invariant on the `cookieManager` static.
+    final CookieManager manager = cookieManagerForContainerOf(webViewId);
+    if (manager == null) {
       result.success(false);
       return;
     }
 
     CookieSyncManager cookieSyncMngr = null;
 
-    String cookiesString = cookieManager.getCookie(url);
+    String cookiesString = manager.getCookie(url);
     if (cookiesString != null) {
 
       if (Build.VERSION.SDK_INT < Build.VERSION_CODES.LOLLIPOP && plugin != null) {
@@ -450,16 +458,16 @@ public class MyCookieManager extends ChannelDelegateImpl {
         cookieValue += ";";
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP)
-          cookieManager.setCookie(url, cookieValue, null);
+          manager.setCookie(url, cookieValue, null);
         else
-          cookieManager.setCookie(url, cookieValue);
+          manager.setCookie(url, cookieValue);
       }
 
       if (cookieSyncMngr != null) {
         cookieSyncMngr.stopSync();
         cookieSyncMngr.sync();
       } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP)
-        cookieManager.flush();
+        manager.flush();
     }
     result.success(true);
   }
