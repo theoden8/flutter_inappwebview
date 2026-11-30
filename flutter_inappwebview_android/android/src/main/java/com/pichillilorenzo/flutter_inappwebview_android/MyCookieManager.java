@@ -78,6 +78,7 @@ public class MyCookieManager extends ChannelDelegateImpl {
           Boolean isSecure = (Boolean) call.argument("isSecure");
           Boolean isHttpOnly = (Boolean) call.argument("isHttpOnly");
           String sameSite = (String) call.argument("sameSite");
+          Object webViewId = call.argument("webViewId");
           setCookie(url,
                   name,
                   value,
@@ -88,6 +89,7 @@ public class MyCookieManager extends ChannelDelegateImpl {
                   isSecure,
                   isHttpOnly,
                   sameSite,
+                  webViewId,
                   result);
         }
         break;
@@ -209,8 +211,28 @@ public class MyCookieManager extends ChannelDelegateImpl {
                                Boolean isHttpOnly,
                                String sameSite,
                                final MethodChannel.Result result) {
-    cookieManager = getCookieManager();
-    if (cookieManager == null) {
+    setCookie(url, name, value, domain, path, expiresDate, maxAge, isSecure,
+        isHttpOnly, sameSite, null, result);
+  }
+
+  // [WebSpace fork patch] webViewId-scoped overload: writes into the jar of
+  // the profile the WebView is bound to, as deleteCookie and getCookies do;
+  // identical to the stock global-jar path when it does not resolve one.
+  public void setCookie(String url,
+                               String name,
+                               String value,
+                               String domain,
+                               String path,
+                               Long expiresDate,
+                               Integer maxAge,
+                               Boolean isSecure,
+                               Boolean isHttpOnly,
+                               String sameSite,
+                               @Nullable Object webViewId,
+                               final MethodChannel.Result result) {
+    // LOCAL on purpose — see the invariant on the `cookieManager` static.
+    final CookieManager manager = cookieManagerForContainerOf(webViewId);
+    if (manager == null) {
       result.success(false);
       return;
     }
@@ -238,23 +260,23 @@ public class MyCookieManager extends ChannelDelegateImpl {
     cookieValue += ";";
 
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
-      cookieManager.setCookie(url, cookieValue, new ValueCallback<Boolean>() {
+      manager.setCookie(url, cookieValue, new ValueCallback<Boolean>() {
         @Override
         public void onReceiveValue(Boolean successful) {
           result.success(successful);
         }
       });
-      cookieManager.flush();
+      manager.flush();
     }
     else if (plugin != null) {
       CookieSyncManager cookieSyncMngr = CookieSyncManager.createInstance(plugin.applicationContext);
       cookieSyncMngr.startSync();
-      cookieManager.setCookie(url, cookieValue);
+      manager.setCookie(url, cookieValue);
       cookieSyncMngr.stopSync();
       cookieSyncMngr.sync();
       result.success(true);
     } else {
-      cookieManager.setCookie(url, cookieValue);
+      manager.setCookie(url, cookieValue);
       result.success(true);
     }
   }
