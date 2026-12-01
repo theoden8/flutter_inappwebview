@@ -156,6 +156,7 @@ enum PlatformContainerControllerMethod {
   ///- [attach]: all platforms
   ///- [extensionId]: all platforms
   ///- [page]: all platforms
+  ///- [proxySettings]: all platforms
   ///
   ///Use the [PlatformContainerController.isMethodSupported] method to check if this method is supported at runtime.
   ///{@endtemplate}
@@ -176,6 +177,21 @@ enum PlatformContainerControllerMethod {
   ///Use the [PlatformContainerController.isMethodSupported] method to check if this method is supported at runtime.
   ///{@endtemplate}
   removeWebExtensionData,
+
+  ///Can be used to check if the [PlatformContainerController.releaseWebExtensions] method is supported at runtime.
+  ///
+  ///{@template flutter_inappwebview_platform_interface.PlatformContainerController.releaseWebExtensions.supported_platforms}
+  ///
+  ///**Officially Supported Platforms/Implementations**:
+  ///- iOS WKWebView 18.4+ ([Official API - WKWebExtensionController.unload(_:)](https://developer.apple.com/documentation/webkit/wkwebextensioncontroller))
+  ///- macOS WKWebView 15.4+ ([Official API - WKWebExtensionController.unload(_:)](https://developer.apple.com/documentation/webkit/wkwebextensioncontroller))
+  ///
+  ///**Parameters - Officially Supported Platforms/Implementations**:
+  ///- [containerId]: all platforms
+  ///
+  ///Use the [PlatformContainerController.isMethodSupported] method to check if this method is supported at runtime.
+  ///{@endtemplate}
+  releaseWebExtensions,
 
   ///Can be used to check if the [PlatformContainerController.webExtensionProblems] method is supported at runtime.
   ///
@@ -257,6 +273,12 @@ extension _PlatformContainerControllerMethodSupported
               TargetPlatform.macOS,
             ].contains(platform ?? defaultTargetPlatform);
       case PlatformContainerControllerMethod.removeWebExtensionData:
+        return ((kIsWeb && platform != null) || !kIsWeb) &&
+            [
+              TargetPlatform.iOS,
+              TargetPlatform.macOS,
+            ].contains(platform ?? defaultTargetPlatform);
+      case PlatformContainerControllerMethod.releaseWebExtensions:
         return ((kIsWeb && platform != null) || !kIsWeb) &&
             [
               TargetPlatform.iOS,

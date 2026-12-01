@@ -232,8 +232,10 @@ final class WebExtensionHost: NSObject, WKWebExtensionControllerDelegate {
 
     /// Lets go of [containerId]'s controller, its contexts unloaded, so
     /// nothing of the host keeps the container's store in use while the
-    /// container is deleted; its next WebView makes a new one. Kept while a
-    /// WebView of the container is still one of its tabs.
+    /// container is deleted, and no extension goes on running on a route the
+    /// container has left; its next WebView or page makes a new one. Kept
+    /// while a WebView of the container is still one of its tabs, which moves
+    /// to a new route with the store.
     func release(container containerId: String) {
         guard let controller = controllers[containerId],
               windows[ObjectIdentifier(controller)]?.members.isEmpty ?? true else {

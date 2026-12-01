@@ -419,6 +419,36 @@ abstract class PlatformContainerController extends PlatformInterface {
     );
   }
 
+  ///{@template flutter_inappwebview_platform_interface.PlatformContainerController.releaseWebExtensions}
+  ///[WebSpace fork patch] Stops the web extensions the container
+  ///[containerId] runs, unless a WebView of the container is still open:
+  ///their contexts are unloaded and the container's extension controller is
+  ///let go, so none goes on running on the route it started on. They start
+  ///again, with what they stored, when the container's next WebView is built
+  ///or [openWebExtensionPage] opens one of their pages.
+  ///{@endtemplate}
+  @SupportedPlatforms(
+    platforms: [
+      IOSPlatform(
+        apiName: 'WKWebExtensionController.unload(_:)',
+        apiUrl:
+            'https://developer.apple.com/documentation/webkit/wkwebextensioncontroller',
+        available: '18.4',
+      ),
+      MacOSPlatform(
+        apiName: 'WKWebExtensionController.unload(_:)',
+        apiUrl:
+            'https://developer.apple.com/documentation/webkit/wkwebextensioncontroller',
+        available: '15.4',
+      ),
+    ],
+  )
+  Future<void> releaseWebExtensions({required String containerId}) {
+    throw UnimplementedError(
+      'releaseWebExtensions is not implemented on the current platform',
+    );
+  }
+
   ///{@template flutter_inappwebview_platform_interface.PlatformContainerController.inspectWebExtension}
   ///[WebSpace fork patch] What the engine reports reading the unpacked web
   ///extension at [path]. Null where web extensions are not available.
