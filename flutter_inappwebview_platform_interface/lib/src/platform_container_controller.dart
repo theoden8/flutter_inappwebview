@@ -5,6 +5,7 @@ import 'package:flutter_inappwebview_internal_annotations/flutter_inappwebview_i
 import 'package:plugin_platform_interface/plugin_platform_interface.dart';
 
 import 'inappwebview_platform.dart';
+import 'platform_proxy_controller.dart' show ProxySettings;
 import 'types/main.dart';
 
 part 'platform_container_controller.g.dart';
@@ -345,6 +346,13 @@ abstract class PlatformContainerController extends PlatformInterface {
   ///does not name is unloaded. The extension sees the container's WebViews
   ///as its tabs, the last one attached active.
   ///
+  ///[proxySettings] is the proxy the container's WebViews are built with
+  ///([InAppWebViewSettings.proxySettings]). It is written for the container
+  ///before any extension starts, as a WebView built there writes it, so the
+  ///extensions' background pages and the page shown run on the
+  ///container's own route from their first request. Null leaves the
+  ///container's route as it stands.
+  ///
   ///Returns `false` when the extension is not loaded there, has no such
   ///page, or [attach] is not persistent, and for
   ///[WebExtensionPage.ACTION] when no WebView of the container is open for
@@ -373,6 +381,7 @@ abstract class PlatformContainerController extends PlatformInterface {
     required WebExtensionAttach attach,
     required String extensionId,
     required WebExtensionPage page,
+    required ProxySettings? proxySettings,
   }) {
     throw UnimplementedError(
       'openWebExtensionPage is not implemented on the current platform',

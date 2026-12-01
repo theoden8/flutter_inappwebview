@@ -65,11 +65,13 @@ class ContainerController {
     required WebExtensionAttach attach,
     required String extensionId,
     required WebExtensionPage page,
+    required ProxySettings? proxySettings,
   }) => platform.openWebExtensionPage(
     containerId: containerId,
     attach: attach,
     extensionId: extensionId,
     page: page,
+    proxySettings: proxySettings,
   );
 
   ///{@macro flutter_inappwebview_platform_interface.PlatformContainerController.removeWebExtensionData}

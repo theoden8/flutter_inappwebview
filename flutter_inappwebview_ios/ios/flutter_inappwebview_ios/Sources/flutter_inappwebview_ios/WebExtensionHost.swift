@@ -321,15 +321,23 @@ final class WebExtensionHost: NSObject, WKWebExtensionControllerDelegate {
 
     /// Shows [page] of extension [extensionId], run as [spec] runs it in
     /// [containerId]. [spec] is the container's whole set, as its WebViews
-    /// take it: a context it does not name is unloaded. False when the
+    /// take it: a context it does not name is unloaded. [proxySettings] is
+    /// the proxy the container's WebViews are built with, written for the
+    /// container as their build writes it before any extension starts, so
+    /// no extension request leaves on another route. False when the
     /// extension is not loaded there or has no such page, and for its
     /// action when no WebView of the container is open to act on.
     func openPage(_ page: WebExtensionPage, extensionId: String, spec: WebExtensionAttachSpec,
-                  containerId: String, completion: @escaping (Bool) -> Void) {
+                  containerId: String, proxySettings: ProxySettings?,
+                  completion: @escaping (Bool) -> Void) {
+        let store = ContainerManager.getOrCreateDataStore(forContainer: containerId)
+        if spec.persistent {
+            ProxyManager.bind(store: store, containerId: containerId, incognito: false,
+                              proxySettings: proxySettings)
+        }
         guard spec.persistent,
               let controller = controller(
-                for: spec, containerId: containerId,
-                dataStore: ContainerManager.getOrCreateDataStore(forContainer: containerId)) else {
+                for: spec, containerId: containerId, dataStore: store) else {
             report(extensionId, "has no container to open its \(page.rawValue) page in")
             completion(false)
             return
