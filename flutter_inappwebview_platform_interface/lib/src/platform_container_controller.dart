@@ -421,11 +421,12 @@ abstract class PlatformContainerController extends PlatformInterface {
 
   ///{@template flutter_inappwebview_platform_interface.PlatformContainerController.releaseWebExtensions}
   ///[WebSpace fork patch] Stops the web extensions the container
-  ///[containerId] runs, unless a WebView of the container is still open:
-  ///their contexts are unloaded and the container's extension controller is
-  ///let go, so none goes on running on the route it started on. They start
-  ///again, with what they stored, when the container's next WebView is built
-  ///or [openWebExtensionPage] opens one of their pages.
+  ///[containerId] runs: their contexts are unloaded and the container's
+  ///extension controller is let go, so none goes on running on the route it
+  ///started on. A WebView of the container still open runs none until it is
+  ///built again. They start again, with what they stored, when the
+  ///container's next WebView is built with them or [openWebExtensionPage]
+  ///opens one of their pages.
   ///{@endtemplate}
   @SupportedPlatforms(
     platforms: [
