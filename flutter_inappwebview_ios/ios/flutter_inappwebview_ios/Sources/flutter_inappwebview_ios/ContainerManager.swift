@@ -260,7 +260,7 @@ public class ContainerManager: ChannelDelegate {
         if #available(iOS 18.4, *),
            let containerId = args?["containerId"] as? String, !containerId.isEmpty {
             Task { @MainActor in
-                WebExtensionHost.shared.release(container: containerId)
+                WebExtensionHost.shared.release(container: containerId, keepingTabs: false)
                 result(true)
             }
             return
@@ -333,7 +333,7 @@ public class ContainerManager: ChannelDelegate {
         #if compiler(>=6.1)
         if #available(iOS 18.4, *) {
             MainActor.assumeIsolated {
-                WebExtensionHost.shared.release(container: containerId)
+                WebExtensionHost.shared.release(container: containerId, keepingTabs: true)
             }
         }
         #endif

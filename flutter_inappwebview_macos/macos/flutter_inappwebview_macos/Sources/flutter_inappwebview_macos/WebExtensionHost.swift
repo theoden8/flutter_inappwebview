@@ -233,12 +233,18 @@ final class WebExtensionHost: NSObject, WKWebExtensionControllerDelegate {
     /// Lets go of [containerId]'s controller, its contexts unloaded, so
     /// nothing of the host keeps the container's store in use while the
     /// container is deleted, and no extension goes on running on a route the
-    /// container has left; its next WebView or page makes a new one. Kept
-    /// while a WebView of the container is still one of its tabs, which moves
-    /// to a new route with the store.
-    func release(container containerId: String) {
-        guard let controller = controllers[containerId],
-              windows[ObjectIdentifier(controller)]?.members.isEmpty ?? true else {
+    /// container has left; its next WebView or page makes a new one. With
+    /// [keepingTabs], as a delete asks, kept while a WebView of the container
+    /// is still one of its tabs. A route change asks without: the host builds
+    /// that WebView again, and a WebView built where the new route cannot be
+    /// bound yet loads no extensions, so the old controller would go on
+    /// running them on the old route.
+    func release(container containerId: String, keepingTabs: Bool) {
+        guard let controller = controllers[containerId] else {
+            return
+        }
+        if keepingTabs,
+           !(windows[ObjectIdentifier(controller)]?.members.isEmpty ?? true) {
             return
         }
         controllers.removeValue(forKey: containerId)
