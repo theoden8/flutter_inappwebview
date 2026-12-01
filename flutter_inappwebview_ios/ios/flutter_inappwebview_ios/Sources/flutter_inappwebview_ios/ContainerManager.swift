@@ -221,6 +221,8 @@ public class ContainerManager: ChannelDelegate {
             openWebExtensionPage(args, result: result)
         case "removeWebExtensionData":
             removeWebExtensionData(args, result: result)
+        case "releaseWebExtensions":
+            releaseWebExtensions(args, result: result)
         case "inspectWebExtension":
             inspectWebExtension(args, result: result)
         default:
@@ -246,6 +248,20 @@ public class ContainerManager: ChannelDelegate {
                                                  proxySettings: proxySettings) { shown in
                     result(shown)
                 }
+            }
+            return
+        }
+        #endif
+        result(false)
+    }
+
+    private func releaseWebExtensions(_ args: [String: Any]?, result: @escaping FlutterResult) {
+        #if compiler(>=6.1)
+        if #available(iOS 18.4, *),
+           let containerId = args?["containerId"] as? String, !containerId.isEmpty {
+            Task { @MainActor in
+                WebExtensionHost.shared.release(container: containerId)
+                result(true)
             }
             return
         }

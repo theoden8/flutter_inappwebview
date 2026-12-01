@@ -165,6 +165,13 @@ class IOSContainerController extends PlatformContainerController
   }
 
   @override
+  Future<void> releaseWebExtensions({required String containerId}) async {
+    await channel?.invokeMethod<bool>('releaseWebExtensions', {
+      'containerId': containerId,
+    });
+  }
+
+  @override
   Future<WebExtensionReport?> inspectWebExtension(String path) async {
     final report = await channel?.invokeMethod<Map<dynamic, dynamic>>(
       'inspectWebExtension',

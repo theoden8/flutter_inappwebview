@@ -85,6 +85,12 @@ class ContainerController {
     containerIds: containerIds,
   );
 
+  ///{@macro flutter_inappwebview_platform_interface.PlatformContainerController.releaseWebExtensions}
+  ///
+  ///{@macro flutter_inappwebview_platform_interface.PlatformContainerController.releaseWebExtensions.supported_platforms}
+  Future<void> releaseWebExtensions({required String containerId}) =>
+      platform.releaseWebExtensions(containerId: containerId);
+
   ///{@macro flutter_inappwebview_platform_interface.PlatformContainerController.inspectWebExtension}
   ///
   ///{@macro flutter_inappwebview_platform_interface.PlatformContainerController.inspectWebExtension.supported_platforms}
