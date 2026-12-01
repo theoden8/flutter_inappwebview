@@ -224,9 +224,11 @@ public class ContainerManager: ChannelDelegate {
            let extensionId = args?["extensionId"] as? String, !extensionId.isEmpty,
            let page = (args?["page"] as? String).flatMap({ WebExtensionPage(rawValue: $0) }),
            let spec = WebExtensionAttachSpec(map: args?["attach"] as? [String: Any?]) {
+            let proxySettings = ProxySettings.fromMap(map: args?["proxySettings"] as? [String: Any?])
             Task { @MainActor in
                 WebExtensionHost.shared.openPage(page, extensionId: extensionId, spec: spec,
-                                                 containerId: containerId) { shown in
+                                                 containerId: containerId,
+                                                 proxySettings: proxySettings) { shown in
                     result(shown)
                 }
             }

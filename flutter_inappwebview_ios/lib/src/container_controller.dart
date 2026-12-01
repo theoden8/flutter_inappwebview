@@ -141,12 +141,14 @@ class IOSContainerController extends PlatformContainerController
     required WebExtensionAttach attach,
     required String extensionId,
     required WebExtensionPage page,
+    required ProxySettings? proxySettings,
   }) async {
     final shown = await channel?.invokeMethod<bool>('openWebExtensionPage', {
       'containerId': containerId,
       'attach': attach.toMap(),
       'extensionId': extensionId,
       'page': page.toNativeValue(),
+      'proxySettings': proxySettings?.toMap(),
     });
     return shown ?? false;
   }
