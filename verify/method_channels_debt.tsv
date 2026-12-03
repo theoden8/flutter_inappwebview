@@ -1,0 +1,9 @@
+# platform	direction	method	why it stays
+android	dart->native	getMetaThemeColor	upstream: no Android handler, the call fails; webspace reads theme-color itself
+android	dart->native	getWebCookieExpirationDate	upstream: no handler on any platform; webspace never calls it
+ios	dart->native	getWebCookieExpirationDate	upstream: as on Android
+macos	dart->native	getWebCookieExpirationDate	upstream: as on Android
+macos	dart->native	zoomBy	upstream: no macOS handler; webspace zooms with CSS on desktop
+linux	dart->native	onMessage	not a defect: Dart invokes its own web message channel, handled in Dart
+linux	dart->native	onPostMessage	not a defect: Dart invokes its own listener channel, handled in Dart
+linux	native->dart	onContentSizeChanged	upstream: the Linux controller has no case, so the event is dropped; webspace does not listen

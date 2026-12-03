@@ -27,7 +27,7 @@ test('a row whose patch is gone is caught', () => {
   planted.set(f, planted.get(f).replace(tag, ''));
   const { problems } = check({ ...s, sites: markers(planted) });
   assert.ok(problems.some((p) => p.startsWith(`listed, no such marker: ${f}\t`)), problems.join('\n'));
-  assert.ok(problems.some((p) => /held 18, below the floor 19/.test(p)), problems.join('\n'));
+  assert.ok(problems.includes(`held ${s.floor - 1}, below the floor ${s.floor} in levels.tsv`), problems.join('\n'));
 });
 
 test('a held site moved to owed falls below the floor', () => {

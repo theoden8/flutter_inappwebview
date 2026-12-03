@@ -42,6 +42,7 @@ shape; a fix lands only where a check found something.
 | [apple_bridge](apple_bridge.test.mjs) | the iOS and macOS bridge script, run in Node as each Swift file builds it, leaving WebKit's rejection after dispose unhandled (upstream #2940) | none |
 | [codegen](codegen.sh) | a `.g.dart` of the platform interface that is not what its declaration builds: deleted in a copy, built again by `build_runner`, compared byte for byte (a hand edit, or a declaration changed without building) | none |
 | [dart_analyze](dart_analyze.sh) | an analyzer error or warning in any package, each resolved against its siblings as the app's `dependency_overrides` resolve them (a package's own pubspec names the hosted interface, which lacks the fork's types), so an interface change a platform does not follow fails | [dart_analyze_debt.tsv](dart_analyze_debt.tsv) |
+| [method_channels](method_channels.mjs) | a method the Dart side of a platform package invokes that no native handler answers (Java's `onMethodCall`, Swift's `handle(_ call:)`, quoted or by method enum; Linux's `strcmp(method, ...)`), and an event native code sends that no Dart handler takes. Matched by name across the package, so a call answered on another channel passes; what it reports is never answered at all | [method_channels_debt.tsv](method_channels_debt.tsv) |
 | [patch_ledger](patch_ledger.mjs) | a `[WebSpace fork patch]` site the [ledger](patch_ledger.tsv) does not list, a row whose site is gone, a gate name with no gate, and the held count falling below its floor in [levels.tsv](levels.tsv), or rising without the floor being raised | the owed rows |
 | [settings_seam](settings_seam.mjs) | a key `InAppWebViewSettings.toMap()` sends to a platform its `@SupportedPlatforms` names, which that platform's parser drops: no `case` in Android's `parse()`, no lookup in Linux's constructor, or on iOS and macOS neither a read in `parse()` nor a property Objective-C can see (webspace_app BUG-014, caution 7) | [settings_seam_debt.tsv](settings_seam_debt.tsv) |
 
@@ -57,18 +58,22 @@ Every `[WebSpace fork patch]` in the code is a row of
 with what would hold it. A gate is named only where breaking what the marker
 says fails it; one that only compiles the file holds nothing there.
 CHANGELOG entries are not read, and `.g.dart` copies are held to their
-declaration by `codegen`. Today 19 of 101 are held.
+declaration by `codegen`. Today 20 of 101 are held.
 
 ## Next steps
 
 One at a time, each its own gate with its planted mistakes, in the order of
 owed rows each would retire:
 
-1. **Method channel seam** (17 rows). Every method and argument the Dart
-   side sends on a channel the fork added or changed (containers, web
-   extensions, the cookie jar's `webViewId`, `whenDestroyed`, Linux's
-   `receivesIcons` and `onReceivedIcon`) has a handler on each platform that
-   claims it, read from source as `settings_seam` reads `parse()`.
+1. **The app's platform contract.** Calls webspace makes on the fork's
+   channels itself (`whenWebViewDestroyed`, the cookie jar's `webViewId`)
+   are invisible to `method_channels`, which reads the fork's own Dart.
+   webspace's model knows every platform call a step awaits (`PlatformCall`
+   in `lib/services/activation_step.dart`) and the refusals it allows;
+   printed there as `platform_contract.tsv` (channel, method, arguments,
+   refusals), a gate here holds each row to the handlers `method_channels`
+   reads, and each ordering the model assumes (`ProcessRoute.leave` waits
+   for `whenDestroyed`) to a source check, its device half owed.
 2. **JS bridge frame identity, SEC-045** (8 rows). The injected bridge
    scripts in Node: main frame only on Linux, origin from the engine on
    Android.
