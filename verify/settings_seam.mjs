@@ -55,7 +55,7 @@ function balanced(src, open) {
 
 // The body of the declaration that starts with `marker`: past its parameter
 // list, if it has one, to the brace that opens it.
-function bodyAfter(src, marker) {
+export function bodyAfter(src, marker) {
   let at = src.indexOf(marker);
   if (at < 0) throw new Error(`not found: ${marker}`);
   at += marker.length;
