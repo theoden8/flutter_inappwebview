@@ -25,7 +25,12 @@ fails here before it reaches a WebSpace build.
   one that is still listed.
 
 Needs Node 22, Java 17, Gradle and Flutter (`fvm flutter`, or `FLUTTER`).
-Downloads for the Java check are cached in `~/.cache/fork-verify`.
+Downloads for the Java check, and the Dart gates' work copies, are cached in
+`~/.cache/fork-verify`.
+
+The checks prefer what the toolchain already proves (the compilers, the
+analyzer, the generators run again) over rewriting fork code into a checkable
+shape; a fix lands only where a check found something.
 
 ## Gates
 
@@ -35,6 +40,8 @@ Downloads for the Java check are cached in `~/.cache/fork-verify`.
 | [renderer_gone](renderer_gone.test.mjs) | an Android `WebViewClient` without `onRenderProcessGone`, whose default makes Chromium kill the app when the renderer goes (upstream #2945) | none |
 | [compat_settings](compat_settings.test.mjs) | a `WebSettingsCompat` call outside `CompatSettings`, which a vendor WebView refuses with a `ClassCastException` (upstream #2893, #2397) | none |
 | [apple_bridge](apple_bridge.test.mjs) | the iOS and macOS bridge script, run in Node as each Swift file builds it, leaving WebKit's rejection after dispose unhandled (upstream #2940) | none |
+| [codegen](codegen.sh) | a `.g.dart` of the platform interface that is not what its declaration builds: deleted in a copy, built again by `build_runner`, compared byte for byte (a hand edit, or a declaration changed without building) | none |
+| [dart_analyze](dart_analyze.sh) | an analyzer error or warning in any package, each resolved against its siblings as the app's `dependency_overrides` resolve them (a package's own pubspec names the hosted interface, which lacks the fork's types), so an interface change a platform does not follow fails | [dart_analyze_debt.tsv](dart_analyze_debt.tsv) |
 | [settings_seam](settings_seam.mjs) | a key `InAppWebViewSettings.toMap()` sends to a platform its `@SupportedPlatforms` names, which that platform's parser drops: no `case` in Android's `parse()`, no lookup in Linux's constructor, or on iOS and macOS neither a read in `parse()` nor a property Objective-C can see (webspace_app BUG-014, caution 7) | [settings_seam_debt.tsv](settings_seam_debt.tsv) |
 
 Platforms: Android, iOS, macOS, Linux, the ones webspace_app ships. Windows
@@ -62,7 +69,7 @@ One at a time, each its own gate with its planted mistakes:
    `ConsoleMessage`, `ShowFileChooserRequest`, `WebMessage`, `UserScript`,
    `FindSession`, `PermissionResponse`, `WebsiteDataRecord`, `ScreenshotConfiguration`,
    `TrustedWebActivityImmersiveDisplayMode`, two in `InAppWebViewSettings` and
-   the Windows process types. A fallback in the generator, and a gate over
-   the `.g.dart` files.
+   the Windows process types. A fallback in the generator, which the
+   codegen gate then holds every `.g.dart` to.
 6. **Native shared state (BUG-007).** The fork's Java, Kotlin and Swift
    fields reached from a callback thread, held to one owner or one lock.

@@ -10,6 +10,11 @@ for tool in node javac gradle; do
 done
 flutter="${FLUTTER:-$(command -v flutter || echo "$(command -v fvm >/dev/null && echo 'fvm flutter')")}"
 [ -n "$flutter" ] || { echo "verify: no flutter (or fvm) on PATH; set FLUTTER" >&2; exit 1; }
+case "$flutter" in
+  "fvm flutter") dart="fvm dart" ;;
+  *) dart="$(dirname "$(command -v "$flutter")")/dart" ;;
+esac
+export FLUTTER="$flutter" DART="${DART:-$dart}"
 
 echo "== node gates"
 node --test 'verify/*.test.mjs'
