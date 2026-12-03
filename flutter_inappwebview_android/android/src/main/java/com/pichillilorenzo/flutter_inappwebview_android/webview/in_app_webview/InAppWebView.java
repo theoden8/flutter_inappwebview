@@ -62,7 +62,9 @@ import android.widget.TextView;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.annotation.RequiresApi;
+import androidx.webkit.JavaScriptReplyProxy;
 import androidx.webkit.ProfileStore;
+import androidx.webkit.WebMessageCompat;
 import androidx.webkit.WebSettingsCompat;
 import androidx.webkit.WebViewCompat;
 import androidx.webkit.WebViewFeature;
@@ -187,6 +189,9 @@ final public class InAppWebView extends InputAwareWebView implements InAppWebVie
   public WebViewChannelDelegate channelDelegate;
   @Nullable
   public JavaScriptBridgeInterface javaScriptBridgeInterface;
+  // [WebSpace fork patch] (SEC-045) true when handler calls are delivered through the
+  // internal WebMessageListener, so the engine supplies the frame origin/main-frame flag.
+  public boolean bridgeViaMessageListener = false;
   public InAppWebViewSettings customSettings = new InAppWebViewSettings();
   public boolean isLoading = false;
   private boolean inFullscreen = false;
@@ -689,11 +694,23 @@ final public class InAppWebView extends InputAwareWebView implements InAppWebVie
 
       final Set<String> javaScriptBridgeOriginAllowList = customSettings.javaScriptBridgeOriginAllowList != null ?
               customSettings.javaScriptBridgeOriginAllowList : customSettings.pluginScriptsOriginAllowList;
-      final boolean javaScriptBridgeForMainFrameOnly = customSettings.javaScriptBridgeForMainFrameOnly != null ?
+      final boolean configuredBridgeForMainFrameOnly = customSettings.javaScriptBridgeForMainFrameOnly != null ?
               customSettings.javaScriptBridgeForMainFrameOnly : customSettings.pluginScriptsForMainFrameOnly;
+      // [WebSpace fork patch] (SEC-045) Deliver handler calls through an internal
+      // WebMessageListener registered BEFORE the bridge script, so the engine supplies
+      // the sending frame's origin and main-frame flag (onPostMessage) and the page can
+      // no longer forge them. Where the feature is unsupported, fall back to the
+      // @JavascriptInterface transport injected main-frame-only, with the native side
+      // deriving the origin from the top document (fail-closed, never page-supplied).
+      final boolean useMessageListener =
+              WebViewFeature.isFeatureSupported(WebViewFeature.WEB_MESSAGE_LISTENER)
+                      && registerBridgeMessageListener(javaScriptBridgeOriginAllowList);
+      bridgeViaMessageListener = useMessageListener;
+      final boolean javaScriptBridgeForMainFrameOnly = useMessageListener ? configuredBridgeForMainFrameOnly : true;
       userContentController.addPluginScript(JavaScriptBridgeJS.JAVASCRIPT_BRIDGE_JS_PLUGIN_SCRIPT(expectedBridgeSecret,
               javaScriptBridgeOriginAllowList,
-              javaScriptBridgeForMainFrameOnly));
+              javaScriptBridgeForMainFrameOnly,
+              useMessageListener));
 
       userContentController.addPluginScript(PrintJS.PRINT_JS_PLUGIN_SCRIPT(customSettings.pluginScriptsOriginAllowList,
               customSettings.pluginScriptsForMainFrameOnly));
@@ -2086,6 +2103,38 @@ final public class InAppWebView extends InputAwareWebView implements InAppWebVie
     if (WebViewFeature.isFeatureSupported(WebViewFeature.WEB_MESSAGE_LISTENER)) {
       WebViewCompat.addWebMessageListener(this, webMessageListener.jsObjectName, webMessageListener.allowedOriginRules, webMessageListener.listener);
       webMessageListeners.add(webMessageListener);
+    }
+  }
+
+  // [WebSpace fork patch] (SEC-045) Register the internal listener that carries bridge
+  // handler calls. The object is injected into every frame; the native dispatch
+  // (JavaScriptBridgeInterface.handleBridgeCall) enforces the origin allow list and the
+  // main-frame-only policy on the engine-supplied identity. Returns false if the engine
+  // refuses the registration, so the caller falls back to the fail-closed transport.
+  private boolean registerBridgeMessageListener(@Nullable Set<String> allowedOriginRules) {
+    if (!WebViewFeature.isFeatureSupported(WebViewFeature.WEB_MESSAGE_LISTENER)) {
+      return false;
+    }
+    final Set<String> rules = new java.util.HashSet<>();
+    rules.add("*");
+    try {
+      WebViewCompat.addWebMessageListener(this, JavaScriptBridgeJS.CALL_HANDLER_OBJECT_NAME(), rules,
+              new WebViewCompat.WebMessageListener() {
+                @Override
+                public void onPostMessage(@NonNull WebView view, @NonNull WebMessageCompat message,
+                                          @NonNull Uri sourceOrigin, boolean isMainFrame,
+                                          @NonNull JavaScriptReplyProxy replyProxy) {
+                  if (javaScriptBridgeInterface == null) {
+                    return;
+                  }
+                  String origin = sourceOrigin.toString().equals("null") ? null : sourceOrigin.toString();
+                  javaScriptBridgeInterface.onBridgeMessage(message.getData(), origin, isMainFrame);
+                }
+              });
+      return true;
+    } catch (RuntimeException e) {
+      Log.e(LOG_TAG, "Failed to register the bridge WebMessageListener", e);
+      return false;
     }
   }
 

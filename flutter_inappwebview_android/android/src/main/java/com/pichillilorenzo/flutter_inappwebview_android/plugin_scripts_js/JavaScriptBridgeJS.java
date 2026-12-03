@@ -26,10 +26,18 @@ public class JavaScriptBridgeJS {
 
   private static final String VAR_JAVASCRIPT_BRIDGE_BRIDGE_SECRET = "$IN_APP_WEBVIEW_JAVASCRIPT_BRIDGE_BRIDGE_SECRET";
 
+  // [WebSpace fork patch] The window object name of the internal WebMessageListener
+  // the bridge delivers handler calls through, so the sending frame's origin and
+  // main-frame flag come from the engine (onPostMessage), not from page script (SEC-045).
+  public static String CALL_HANDLER_OBJECT_NAME() {
+    return "_" + get_JAVASCRIPT_BRIDGE_NAME() + "_callHandler";
+  }
+
   public static PluginScript JAVASCRIPT_BRIDGE_JS_PLUGIN_SCRIPT(@NonNull String expectedBridgeSecret,
                                                                 @Nullable Set<String> allowedOriginRules,
-                                                                boolean forMainFrameOnly) {
-    String source = Util.replaceAll(JavaScriptBridgeJS.JAVASCRIPT_BRIDGE_JS_SOURCE(), VAR_JAVASCRIPT_BRIDGE_BRIDGE_SECRET, expectedBridgeSecret);
+                                                                boolean forMainFrameOnly,
+                                                                boolean useMessageListener) {
+    String source = Util.replaceAll(JavaScriptBridgeJS.JAVASCRIPT_BRIDGE_JS_SOURCE(useMessageListener), VAR_JAVASCRIPT_BRIDGE_BRIDGE_SECRET, expectedBridgeSecret);
     return new PluginScript(
             JavaScriptBridgeJS.JAVASCRIPT_BRIDGE_JS_PLUGIN_SCRIPT_GROUP_NAME,
             source,
@@ -247,7 +255,62 @@ public class JavaScriptBridgeJS {
             "};";
   }
 
-  public static String JAVASCRIPT_BRIDGE_JS_SOURCE() {
+  public static String JAVASCRIPT_BRIDGE_JS_SOURCE(boolean useMessageListener) {
+    return useMessageListener
+            ? JAVASCRIPT_BRIDGE_JS_MESSAGE_LISTENER_SOURCE()
+            : JAVASCRIPT_BRIDGE_JS_LEGACY_SOURCE();
+  }
+
+  // [WebSpace fork patch] Authoritative transport (SEC-045): the handler call is
+  // posted through an internal WebMessageListener object, so the engine delivers the
+  // sending frame's origin and main-frame flag to the native side (onPostMessage).
+  // The page no longer supplies origin/isMainFrame. The reply still resolves the
+  // page-side promise stored under _callHandlerID, unchanged.
+  private static String JAVASCRIPT_BRIDGE_JS_MESSAGE_LISTENER_SOURCE() {
+    return "(function(window) {" +
+            "  var _post;" +
+            "  try { var _o = window['" + CALL_HANDLER_OBJECT_NAME() + "']; _post = _o.postMessage.bind(_o); } catch (_) { return; }" +
+            "  if (_post == null) { return; }" +
+            "  if (window." + get_JAVASCRIPT_BRIDGE_NAME() + " == null) { window." + get_JAVASCRIPT_BRIDGE_NAME() + " = {}; }" +
+            "  var bridgeSecret = '" + VAR_JAVASCRIPT_BRIDGE_BRIDGE_SECRET + "';" +
+            "  var requestUrl = '';" +
+            "  var isMainFrame = false;" +
+            "  var _JSON_stringify;" +
+            "  var _Array_slice;" +
+            "  var _setTimeout;" +
+            "  var _Promise;" +
+            "  try { requestUrl = window.location.href; } catch (_) {}" +
+            "  try { isMainFrame = window === window.top; } catch (_) {}" +
+            "  try {" +
+            "    _JSON_stringify = window.JSON.stringify;" +
+            "    _Array_slice = window.Array.prototype.slice;" +
+            "    _Array_slice.call = window.Function.prototype.call;" +
+            "    _setTimeout = window.setTimeout;" +
+            "    _Promise = window.Promise;" +
+            "  } catch (_) { return; }" +
+            "  window." + get_JAVASCRIPT_BRIDGE_NAME() + ".callHandler = function() {" +
+            "    try { requestUrl = window.location.href; } catch (_) {}" +
+            "    var _callHandlerID = _setTimeout(function(){});" +
+            "    _post(_JSON_stringify({" +
+            "      'handlerName': arguments[0]," +
+            "      '_callHandlerID': _callHandlerID," +
+            "      '_bridgeSecret': bridgeSecret," +
+            "      'requestUrl': requestUrl," +
+            "      'args': _JSON_stringify(_Array_slice.call(arguments, 1))" +
+            "    }));" +
+            "    return new _Promise(function(resolve, reject) {" +
+            "      try {" +
+            "        (isMainFrame ? window : window.top)." + get_JAVASCRIPT_BRIDGE_NAME() + "[_callHandlerID] = {resolve: resolve, reject: reject};" +
+            "      } catch(e) { resolve(); }" +
+            "    });" +
+            "  };" +
+            "})(window);" +
+            "if (window." + get_JAVASCRIPT_BRIDGE_NAME() + " != null) {" +
+            "  " + UTIL_JS_SOURCE() +
+            "}";
+  }
+
+  private static String JAVASCRIPT_BRIDGE_JS_LEGACY_SOURCE() {
     return "if (window." + get_JAVASCRIPT_BRIDGE_NAME() + " != null) {" +
             "  (function(window) {" +
             "    var bridgeSecret = '" + VAR_JAVASCRIPT_BRIDGE_BRIDGE_SECRET + "';" +

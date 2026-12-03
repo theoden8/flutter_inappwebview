@@ -55,6 +55,68 @@ public class JavaScriptBridgeInterface {
       return;
     }
 
+    // [WebSpace fork patch] (SEC-045) When the WebMessageListener transport is active,
+    // every handler call arrives through onBridgeMessage with an engine-supplied origin
+    // and main-frame flag. A direct _callHandler call from page script is not trusted
+    // and is ignored, so a frame cannot forge its identity by calling this method.
+    if (inAppWebView.bridgeViaMessageListener) {
+      return;
+    }
+
+    // Legacy transport (WEB_MESSAGE_LISTENER unsupported): the bridge is injected
+    // main-frame-only, so the only caller is the top document. Derive its origin from
+    // the engine (never from the page) and treat the caller as the main frame.
+    final Handler handler = new Handler(inAppWebView.getWebViewLooper());
+    handler.post(new Runnable() {
+      @Override
+      public void run() {
+        if (inAppWebView == null) {
+          return;
+        }
+        final String topUrl = inAppWebView.getUrl();
+        handleBridgeCall(jsonStringifiedData, originFromUrl(topUrl), topUrl, true);
+      }
+    });
+  }
+
+  // [WebSpace fork patch] (SEC-045) Authoritative transport entrypoint: the engine
+  // delivers the sending frame's origin and main-frame flag (WebMessageListener
+  // onPostMessage), so the page cannot name another origin as the asker.
+  public void onBridgeMessage(@Nullable final String jsonStringifiedData,
+                              @Nullable final String sourceOrigin, final boolean isMainFrame) {
+    if (inAppWebView == null || jsonStringifiedData == null) {
+      return;
+    }
+    handleBridgeCall(jsonStringifiedData, sourceOrigin != null ? sourceOrigin : "", null, isMainFrame);
+  }
+
+  @Nullable
+  private static String originFromUrl(@Nullable String url) {
+    if (url == null || url.isEmpty()) {
+      return "";
+    }
+    try {
+      android.net.Uri uri = android.net.Uri.parse(url);
+      String scheme = uri.getScheme();
+      String host = uri.getHost();
+      if (scheme == null || host == null) {
+        return "";
+      }
+      int port = uri.getPort();
+      return scheme + "://" + host + (port != -1 ? ":" + port : "");
+    } catch (Exception e) {
+      return "";
+    }
+  }
+
+  // [WebSpace fork patch] (SEC-045) Dispatch core. origin and isMainFrame are supplied
+  // by the caller from engine data, never read from the page-controlled payload.
+  private void handleBridgeCall(@NonNull final String jsonStringifiedData, @NonNull final String origin,
+                                @Nullable final String overrideRequestUrl, final boolean isMainFrame) {
+    if (inAppWebView == null) {
+      return;
+    }
+
     JSONObject data;
     try {
       data = new JSONObject(jsonStringifiedData);
@@ -72,9 +134,7 @@ public class JavaScriptBridgeInterface {
     final String handlerName = data.optString("handlerName");
     final String bridgeSecret = data.optString("_bridgeSecret");
     final Integer _callHandlerID = data.optInt("_callHandlerID");
-    final String origin = data.optString("origin");
-    final String requestUrl = data.optString("requestUrl");
-    final Boolean isMainFrame = data.optBoolean("isMainFrame");
+    final String requestUrl = overrideRequestUrl != null ? overrideRequestUrl : data.optString("requestUrl");
     final String args = data.optString("args");
 
     if (!expectedBridgeSecret.equals(bridgeSecret)) {
