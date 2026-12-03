@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "scripts": {
-    "verify": "node --test 'verify/*.test.mjs'",
+    "verify": "verify/run.sh",
 
     "build": "cd flutter_inappwebview_platform_interface && ../.fvm/flutter_sdk/bin/flutter pub run build_runner build --delete-conflicting-outputs",
     "build:windows": "cd flutter_inappwebview_platform_interface && ..\\.fvm\\flutter_sdk\\bin\\flutter.bat pub run build_runner build --delete-conflicting-outputs",

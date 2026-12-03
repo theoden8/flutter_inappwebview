@@ -1,17 +1,37 @@
 # Verification of the fork
 
-Checks over the fork's own seams, cheapest first. `npm run verify` runs them
-all, in CI on every push; each counts only once it has caught a planted
-mistake, which stays in its test as the proof.
+## Goal
 
-Debt is a list in the gate that only shrinks: a new defect fails the run, and
-so does a listed one that has been fixed, until its line goes.
+WebSpace ships against this fork. Each of the fork's own changes is held by
+a check that runs locally without a device, so a regression in a fork patch
+fails here before it reaches a WebSpace build.
+
+- **A branch beside the fork, not a rewrite.** The verification branch is a
+  privacy tag plus two kinds of commits: checks (`verify/`, tests), which
+  change nothing that ships, and the fixes those checks found, each landing
+  with its check. It moves to each new privacy tag by rebase; the fixes are
+  carried into the privacy line from here.
+- **Our patches and the seams the app crosses, not upstream.** Upstream's
+  code is checked only where WebSpace depends on it: the settings map, the
+  JS bridge, a callback whose default kills the app.
+- **Local, never CI.** `verify/run.sh` (`npm run verify`) runs every check
+  before a push. Exit 0 means all ran and passed; a missing tool fails the
+  run instead of skipping it.
+- **One check per step**, minutes to run and no device, counted only once
+  it has caught a planted mistake that stays in its test. Shipped platforms
+  only: Android, iOS, macOS, Linux.
+- **What only a device can show is listed as owed**, never claimed.
+- **Debt only shrinks.** A list in a gate fails on a new entry and on a fixed
+  one that is still listed.
+
+Needs Node 22, Java 17, Gradle and Flutter (`fvm flutter`, or `FLUTTER`).
+Downloads for the Java check are cached in `~/.cache/fork-verify`.
 
 ## Gates
 
 | Gate | Catches | Debt |
 |---|---|---|
-| [android_javac](android_javac.sh) | Java that does not compile: the Android plugin through `javac` against `android.jar`, its AndroidX dependencies and Flutter's embedding, with the `R` classes a library build generates. Needs Java 17, Gradle and Node; downloads are cached in `~/.cache/fork-verify`. | none |
+| [android_javac](android_javac.sh) | Java that does not compile: the Android plugin through `javac` against `android.jar`, its AndroidX dependencies and Flutter's embedding, with the `R` classes a library build generates. | none |
 | [renderer_gone](renderer_gone.test.mjs) | an Android `WebViewClient` without `onRenderProcessGone`, whose default makes Chromium kill the app when the renderer goes (upstream #2945) | none |
 | [compat_settings](compat_settings.test.mjs) | a `WebSettingsCompat` call outside `CompatSettings`, which a vendor WebView refuses with a `ClassCastException` (upstream #2893, #2397) | none |
 | [apple_bridge](apple_bridge.test.mjs) | the iOS and macOS bridge script, run in Node as each Swift file builds it, leaving WebKit's rejection after dispose unhandled (upstream #2940) | none |
@@ -20,8 +40,7 @@ so does a listed one that has been fixed, until its line goes.
 Platforms: Android, iOS, macOS, Linux, the ones webspace_app ships. Windows
 and web are not read.
 
-Dart: `flutter_inappwebview_platform_interface/test/` (`flutter test` there),
-not yet in CI.
+Dart: `flutter_inappwebview_platform_interface/test/`, run by `run.sh`.
 
 ## Next steps
 
