@@ -42,6 +42,7 @@ shape; a fix lands only where a check found something.
 | [apple_bridge](apple_bridge.test.mjs) | the iOS and macOS bridge script, run in Node as each Swift file builds it, leaving WebKit's rejection after dispose unhandled (upstream #2940) | none |
 | [codegen](codegen.sh) | a `.g.dart` of the platform interface that is not what its declaration builds: deleted in a copy, built again by `build_runner`, compared byte for byte (a hand edit, or a declaration changed without building) | none |
 | [dart_analyze](dart_analyze.sh) | an analyzer error or warning in any package, each resolved against its siblings as the app's `dependency_overrides` resolve them (a package's own pubspec names the hosted interface, which lacks the fork's types), so an interface change a platform does not follow fails | [dart_analyze_debt.tsv](dart_analyze_debt.tsv) |
+| [patch_ledger](patch_ledger.mjs) | a `[WebSpace fork patch]` site the [ledger](patch_ledger.tsv) does not list, a row whose site is gone, a gate name with no gate, and the held count falling below its floor in [levels.tsv](levels.tsv), or rising without the floor being raised | the owed rows |
 | [settings_seam](settings_seam.mjs) | a key `InAppWebViewSettings.toMap()` sends to a platform its `@SupportedPlatforms` names, which that platform's parser drops: no `case` in Android's `parse()`, no lookup in Linux's constructor, or on iOS and macOS neither a read in `parse()` nor a property Objective-C can see (webspace_app BUG-014, caution 7) | [settings_seam_debt.tsv](settings_seam_debt.tsv) |
 
 Platforms: Android, iOS, macOS, Linux, the ones webspace_app ships. Windows
@@ -49,20 +50,35 @@ and web are not read.
 
 Dart: `flutter_inappwebview_platform_interface/test/`, run by `run.sh`.
 
+## The ledger
+
+Every `[WebSpace fork patch]` in the code is a row of
+[patch_ledger.tsv](patch_ledger.tsv): held by the gates it names, or owed
+with what would hold it. A gate is named only where breaking what the marker
+says fails it; one that only compiles the file holds nothing there.
+CHANGELOG entries are not read, and `.g.dart` copies are held to their
+declaration by `codegen`. Today 19 of 101 are held.
+
 ## Next steps
 
-One at a time, each its own gate with its planted mistakes:
+One at a time, each its own gate with its planted mistakes, in the order of
+owed rows each would retire:
 
-1. **Readback seam.** Every key a parser reads, its `toMap()` / `toFlValue()`
-   writes back, so `getSettings()` (which webspace_app's
+1. **Method channel seam** (17 rows). Every method and argument the Dart
+   side sends on a channel the fork added or changed (containers, web
+   extensions, the cookie jar's `webViewId`, `whenDestroyed`, Linux's
+   `receivesIcons` and `onReceivedIcon`) has a handler on each platform that
+   claims it, read from source as `settings_seam` reads `parse()`.
+2. **JS bridge frame identity, SEC-045** (8 rows). The injected bridge
+   scripts in Node: main frame only on Linux, origin from the engine on
+   Android.
+3. **User agent metadata seam** (6 rows). The keys `UserAgentMetadata.toMap`
+   sends against `InAppWebView.buildUserAgentMetadata`, and a platform
+   interface test through the public library for the export and the
+   constructor parameter.
+4. **Readback seam** (2 rows). Every key a parser reads, its `toMap()` /
+   `toFlValue()` writes back, so `getSettings()` (which webspace_app's
    `settings_seam_test.dart` compares against) reports what the engine holds.
-2. **Method channel seam.** Every method the Dart side invokes on a channel the
-   fork added (containers, proxy, web extensions) has a handler on each
-   platform that claims it.
-3. **Swift type check.** The iOS and macOS sources through `swiftc
-   -typecheck` on Linux, as webspace_app's `tool/swift_typecheck` does.
-4. **JS bridge frame identity (SEC-045).** The injected bridge scripts in
-   jsdom: main frame only on Linux, origin from the engine on Android.
 5. **Enum reads that fail closed.** 20 generated `fromMap` reads end in `!`,
    so a value a newer OS sends that the Dart enum lacks throws inside the
    event (as `WebResourceError` did, upstream #2900): `PermissionRequest`,
@@ -71,5 +87,8 @@ One at a time, each its own gate with its planted mistakes:
    `TrustedWebActivityImmersiveDisplayMode`, two in `InAppWebViewSettings` and
    the Windows process types. A fallback in the generator, which the
    codegen gate then holds every `.g.dart` to.
-6. **Native shared state (BUG-007).** The fork's Java, Kotlin and Swift
+6. **Swift type check.** The iOS and macOS sources through `swiftc
+   -typecheck` on Linux, as webspace_app's `tool/swift_typecheck` does. It
+   compiles 30 owed sites but holds none of what WebKit does with them.
+7. **Native shared state (BUG-007).** The fork's Java, Kotlin and Swift
    fields reached from a callback thread, held to one owner or one lock.
