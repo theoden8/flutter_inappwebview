@@ -29,7 +29,7 @@ class WebExtensionTabRequest_ {
   ///The container whose WebViews the extension runs in.
   String containerId;
 
-  ///The extension's identity, as [WebExtensionContextSpec_.id] names it.
+  ///The extension's identity, as [WebExtensionContextSpec.id] names it.
   String extensionId;
 
   ///The page the tab is asked for.
