@@ -26,7 +26,7 @@ part 'web_extension_problem.g.dart';
 )
 @ExchangeableObject()
 class WebExtensionProblem_ {
-  ///The extension's identity, as [WebExtensionContextSpec_.id] names it.
+  ///The extension's identity, as [WebExtensionContextSpec.id] names it.
   String extensionId;
 
   ///What went wrong, in English, with the engine's own words where it gave

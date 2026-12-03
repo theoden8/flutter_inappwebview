@@ -162,22 +162,6 @@ enum PlatformContainerControllerMethod {
   ///{@endtemplate}
   openWebExtensionPage,
 
-  ///Can be used to check if the [PlatformContainerController.removeWebExtensionData] method is supported at runtime.
-  ///
-  ///{@template flutter_inappwebview_platform_interface.PlatformContainerController.removeWebExtensionData.supported_platforms}
-  ///
-  ///**Officially Supported Platforms/Implementations**:
-  ///- iOS WKWebView 18.4+ ([Official API - WKWebExtensionController.removeData(ofTypes:from:)](https://developer.apple.com/documentation/webkit/wkwebextensioncontroller))
-  ///- macOS WKWebView 15.4+ ([Official API - WKWebExtensionController.removeData(ofTypes:from:)](https://developer.apple.com/documentation/webkit/wkwebextensioncontroller))
-  ///
-  ///**Parameters - Officially Supported Platforms/Implementations**:
-  ///- [extensionId]: all platforms
-  ///- [containerIds]: all platforms
-  ///
-  ///Use the [PlatformContainerController.isMethodSupported] method to check if this method is supported at runtime.
-  ///{@endtemplate}
-  removeWebExtensionData,
-
   ///Can be used to check if the [PlatformContainerController.releaseWebExtensions] method is supported at runtime.
   ///
   ///{@template flutter_inappwebview_platform_interface.PlatformContainerController.releaseWebExtensions.supported_platforms}
@@ -193,17 +177,21 @@ enum PlatformContainerControllerMethod {
   ///{@endtemplate}
   releaseWebExtensions,
 
-  ///Can be used to check if the [PlatformContainerController.webExtensionProblems] method is supported at runtime.
+  ///Can be used to check if the [PlatformContainerController.removeWebExtensionData] method is supported at runtime.
   ///
-  ///{@template flutter_inappwebview_platform_interface.PlatformContainerController.webExtensionProblems.supported_platforms}
+  ///{@template flutter_inappwebview_platform_interface.PlatformContainerController.removeWebExtensionData.supported_platforms}
   ///
   ///**Officially Supported Platforms/Implementations**:
-  ///- iOS WKWebView 18.4+ ([Official API - WKWebExtensionControllerDelegate](https://developer.apple.com/documentation/webkit/wkwebextensioncontrollerdelegate))
-  ///- macOS WKWebView 15.4+ ([Official API - WKWebExtensionControllerDelegate](https://developer.apple.com/documentation/webkit/wkwebextensioncontrollerdelegate))
+  ///- iOS WKWebView 18.4+ ([Official API - WKWebExtensionController.removeData(ofTypes:from:)](https://developer.apple.com/documentation/webkit/wkwebextensioncontroller))
+  ///- macOS WKWebView 15.4+ ([Official API - WKWebExtensionController.removeData(ofTypes:from:)](https://developer.apple.com/documentation/webkit/wkwebextensioncontroller))
+  ///
+  ///**Parameters - Officially Supported Platforms/Implementations**:
+  ///- [extensionId]: all platforms
+  ///- [containerIds]: all platforms
   ///
   ///Use the [PlatformContainerController.isMethodSupported] method to check if this method is supported at runtime.
   ///{@endtemplate}
-  webExtensionProblems,
+  removeWebExtensionData,
 
   ///Can be used to check if the [PlatformContainerController.setWebExtensionTabHandler] method is supported at runtime.
   ///
@@ -272,19 +260,13 @@ extension _PlatformContainerControllerMethodSupported
               TargetPlatform.iOS,
               TargetPlatform.macOS,
             ].contains(platform ?? defaultTargetPlatform);
-      case PlatformContainerControllerMethod.removeWebExtensionData:
-        return ((kIsWeb && platform != null) || !kIsWeb) &&
-            [
-              TargetPlatform.iOS,
-              TargetPlatform.macOS,
-            ].contains(platform ?? defaultTargetPlatform);
       case PlatformContainerControllerMethod.releaseWebExtensions:
         return ((kIsWeb && platform != null) || !kIsWeb) &&
             [
               TargetPlatform.iOS,
               TargetPlatform.macOS,
             ].contains(platform ?? defaultTargetPlatform);
-      case PlatformContainerControllerMethod.webExtensionProblems:
+      case PlatformContainerControllerMethod.removeWebExtensionData:
         return ((kIsWeb && platform != null) || !kIsWeb) &&
             [
               TargetPlatform.iOS,
