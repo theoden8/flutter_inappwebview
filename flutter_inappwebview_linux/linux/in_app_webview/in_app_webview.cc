@@ -1086,16 +1086,22 @@ void InAppWebView::PrepareAndAddUserScripts() {
   // Get JavaScript bridge-specific settings
   // If javaScriptBridgeOriginAllowList is not set, fall back to pluginScriptsOriginAllowList
   std::optional<std::vector<std::string>> javaScriptBridgeOriginAllowList = pluginScriptsOriginAllowList;
-  bool javaScriptBridgeForMainFrameOnly = pluginScriptsForMainFrameOnly;
 
   if (settings_) {
     if (settings_->javaScriptBridgeOriginAllowList.has_value()) {
       javaScriptBridgeOriginAllowList = settings_->javaScriptBridgeOriginAllowList;
     }
-    if (settings_->javaScriptBridgeForMainFrameOnly.has_value()) {
-      javaScriptBridgeForMainFrameOnly = settings_->javaScriptBridgeForMainFrameOnly.value();
-    }
   }
+
+  // SEC-045 (fail-closed stopgap): WPE's UI-process script-message signal
+  // carries no sending-frame identity, and webkit_web_view_get_uri returns the
+  // top document's URL for every caller, so a subframe's bridge call would be
+  // attributed the top document's (the site's) origin and could forge
+  // _isMainFrame. Inject the bridge main-frame-only so only the genuine top
+  // document can reach a handler; its origin is then its own. A same-origin
+  // subframe loses handler access until the web-process extension lands. The
+  // caller's javaScriptBridgeForMainFrameOnly setting cannot relax this.
+  bool javaScriptBridgeForMainFrameOnly = true;
 
   // === Add JavaScript Bridge Plugin Script ===
   // This is the core bridge for communication between web content and native code
@@ -7355,12 +7361,12 @@ bool InAppWebView::handleScriptMessageWithReply(const std::string& body, WebKitS
   // === Build Source Origin ===
   std::string sourceOrigin = "";
   std::string requestUrl = "";
-  bool isMainFrame = true;  // Default to true
-
-  // Parse isMainFrame from the JSON body (sent from JavaScript bridge)
-  if (bodyJson.contains("_isMainFrame") && bodyJson["_isMainFrame"].is_boolean()) {
-    isMainFrame = bodyJson["_isMainFrame"].get<bool>();
-  }
+  // SEC-045: the bridge is injected main-frame-only on Linux (see the
+  // JAVASCRIPT_BRIDGE_JS_PLUGIN_SCRIPT call site), so only the genuine top
+  // document reaches this handler and its origin is webkit_web_view_get_uri
+  // below. A page-supplied _isMainFrame is forgeable and is ignored; full
+  // per-frame attribution needs the web-process extension.
+  bool isMainFrame = true;
 
   const gchar* uri = webkit_web_view_get_uri(webview_);
   if (uri != nullptr) {
