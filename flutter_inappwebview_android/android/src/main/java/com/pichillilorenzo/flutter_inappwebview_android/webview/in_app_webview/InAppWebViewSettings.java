@@ -674,7 +674,7 @@ public class InAppWebViewSettings implements ISettings<InAppWebViewInterface> {
       realSettings.put("domStorageEnabled", settings.getDomStorageEnabled());
       realSettings.put("useWideViewPort", settings.getUseWideViewPort());
       if (WebViewFeature.isFeatureSupported(WebViewFeature.SAFE_BROWSING_ENABLE)) {
-        realSettings.put("safeBrowsingEnabled", WebSettingsCompat.getSafeBrowsingEnabled(settings));
+        realSettings.put("safeBrowsingEnabled", CompatSettings.get(() -> WebSettingsCompat.getSafeBrowsingEnabled(settings)));
       } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
         realSettings.put("safeBrowsingEnabled", settings.getSafeBrowsingEnabled());
       }
@@ -693,7 +693,7 @@ public class InAppWebViewSettings implements ISettings<InAppWebViewInterface> {
       realSettings.put("defaultFontSize", settings.getDefaultFontSize());
       realSettings.put("defaultTextEncodingName", settings.getDefaultTextEncodingName());
       if (WebViewFeature.isFeatureSupported(WebViewFeature.DISABLED_ACTION_MODE_MENU_ITEMS)) {
-        realSettings.put("disabledActionModeMenuItems", WebSettingsCompat.getDisabledActionModeMenuItems(settings));
+        realSettings.put("disabledActionModeMenuItems", CompatSettings.get(() -> WebSettingsCompat.getDisabledActionModeMenuItems(settings)));
       }
       if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
         realSettings.put("disabledActionModeMenuItems", settings.getDisabledActionModeMenuItems());
@@ -701,19 +701,19 @@ public class InAppWebViewSettings implements ISettings<InAppWebViewInterface> {
       realSettings.put("fantasyFontFamily", settings.getFantasyFontFamily());
       realSettings.put("fixedFontFamily", settings.getFixedFontFamily());
       if (WebViewFeature.isFeatureSupported(WebViewFeature.FORCE_DARK)) {
-        realSettings.put("forceDark", WebSettingsCompat.getForceDark(settings));
+        realSettings.put("forceDark", CompatSettings.get(() -> WebSettingsCompat.getForceDark(settings)));
       } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
         realSettings.put("forceDark", settings.getForceDark());
       }
       if (WebViewFeature.isFeatureSupported(WebViewFeature.FORCE_DARK_STRATEGY)) {
-        realSettings.put("forceDarkStrategy", WebSettingsCompat.getForceDarkStrategy(settings));
+        realSettings.put("forceDarkStrategy", CompatSettings.get(() -> WebSettingsCompat.getForceDarkStrategy(settings)));
       }
       realSettings.put("layoutAlgorithm", settings.getLayoutAlgorithm().name());
       realSettings.put("loadWithOverviewMode", settings.getLoadWithOverviewMode());
       realSettings.put("loadsImagesAutomatically", settings.getLoadsImagesAutomatically());
       realSettings.put("minimumLogicalFontSize", settings.getMinimumLogicalFontSize());
       if (WebViewFeature.isFeatureSupported(WebViewFeature.OFF_SCREEN_PRERASTER)) {
-        realSettings.put("offscreenPreRaster", WebSettingsCompat.getOffscreenPreRaster(settings));
+        realSettings.put("offscreenPreRaster", CompatSettings.get(() -> WebSettingsCompat.getOffscreenPreRaster(settings)));
       } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
         realSettings.put("offscreenPreRaster", settings.getOffscreenPreRaster());
       }
@@ -735,30 +735,30 @@ public class InAppWebViewSettings implements ISettings<InAppWebViewInterface> {
         realSettings.put("rendererPriorityPolicy", rendererPriorityPolicy);
       }
       if (WebViewFeature.isFeatureSupported(WebViewFeature.ALGORITHMIC_DARKENING) && Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-        realSettings.put("algorithmicDarkeningAllowed", WebSettingsCompat.isAlgorithmicDarkeningAllowed(settings));
+        realSettings.put("algorithmicDarkeningAllowed", CompatSettings.get(() -> WebSettingsCompat.isAlgorithmicDarkeningAllowed(settings)));
       }
       if (WebViewFeature.isFeatureSupported(WebViewFeature.ENTERPRISE_AUTHENTICATION_APP_LINK_POLICY)) {
-        realSettings.put("enterpriseAuthenticationAppLinkPolicyEnabled", WebSettingsCompat.getEnterpriseAuthenticationAppLinkPolicyEnabled(settings));
+        realSettings.put("enterpriseAuthenticationAppLinkPolicyEnabled", CompatSettings.get(() -> WebSettingsCompat.getEnterpriseAuthenticationAppLinkPolicyEnabled(settings)));
       }
       if (WebViewFeature.isFeatureSupported(WebViewFeature.REQUESTED_WITH_HEADER_ALLOW_LIST)) {
-        realSettings.put("requestedWithHeaderOriginAllowList", new ArrayList<>(WebSettingsCompat.getRequestedWithHeaderOriginAllowList(settings)));
+        realSettings.put("requestedWithHeaderOriginAllowList", CompatSettings.get(() -> new ArrayList<>(WebSettingsCompat.getRequestedWithHeaderOriginAllowList(settings))));
       }
       if (WebViewFeature.isFeatureSupported(WebViewFeature.ATTRIBUTION_REGISTRATION_BEHAVIOR)) {
-        realSettings.put("attributionRegistrationBehavior", WebSettingsCompat.getAttributionRegistrationBehavior(settings));
+        realSettings.put("attributionRegistrationBehavior", CompatSettings.get(() -> WebSettingsCompat.getAttributionRegistrationBehavior(settings)));
       }
       if (WebViewFeature.isFeatureSupported(WebViewFeature.WEBVIEW_MEDIA_INTEGRITY_API_STATUS)) {
         WebViewMediaIntegrityApiStatusConfig integrityConfig =
-                WebSettingsCompat.getWebViewMediaIntegrityApiStatus(settings);
+                CompatSettings.get(() -> WebSettingsCompat.getWebViewMediaIntegrityApiStatus(settings));
         if (integrityConfig != null) {
           realSettings.put("webViewMediaIntegrityApiStatus", integrityConfig.getDefaultStatus());
         }
       }
       if (WebViewFeature.isFeatureSupported(WebViewFeature.BACK_FORWARD_CACHE)) {
-        realSettings.put("backForwardCacheEnabled", WebSettingsCompat.getBackForwardCacheEnabled(settings));
+        realSettings.put("backForwardCacheEnabled", CompatSettings.get(() -> WebSettingsCompat.getBackForwardCacheEnabled(settings)));
       }
       // [WebSpace fork patch] UA-CH metadata round-trip read from native.
       if (WebViewFeature.isFeatureSupported(WebViewFeature.USER_AGENT_METADATA)) {
-        androidx.webkit.UserAgentMetadata uaMetadata = WebSettingsCompat.getUserAgentMetadata(settings);
+        androidx.webkit.UserAgentMetadata uaMetadata = CompatSettings.get(() -> WebSettingsCompat.getUserAgentMetadata(settings));
         if (uaMetadata != null) {
           Map<String, Object> uaMap = new HashMap<>();
           List<Map<String, Object>> brandList = new ArrayList<>();
