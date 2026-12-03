@@ -386,7 +386,7 @@ final public class InAppWebView extends InputAwareWebView implements InAppWebVie
     settings.setSupportMultipleWindows(customSettings.supportMultipleWindows);
 
     if (WebViewFeature.isFeatureSupported(WebViewFeature.SAFE_BROWSING_ENABLE))
-      WebSettingsCompat.setSafeBrowsingEnabled(settings, customSettings.safeBrowsingEnabled);
+      CompatSettings.run(() -> WebSettingsCompat.setSafeBrowsingEnabled(settings, customSettings.safeBrowsingEnabled));
     else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O)
       settings.setSafeBrowsingEnabled(customSettings.safeBrowsingEnabled);
 
@@ -451,7 +451,7 @@ final public class InAppWebView extends InputAwareWebView implements InAppWebVie
     settings.setDefaultTextEncodingName(customSettings.defaultTextEncodingName);
     if (customSettings.disabledActionModeMenuItems != null) {
       if (WebViewFeature.isFeatureSupported(WebViewFeature.DISABLED_ACTION_MODE_MENU_ITEMS))
-        WebSettingsCompat.setDisabledActionModeMenuItems(settings, customSettings.disabledActionModeMenuItems);
+        CompatSettings.run(() -> WebSettingsCompat.setDisabledActionModeMenuItems(settings, customSettings.disabledActionModeMenuItems));
       else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N)
         settings.setDisabledActionModeMenuItems(customSettings.disabledActionModeMenuItems);
     }
@@ -459,18 +459,12 @@ final public class InAppWebView extends InputAwareWebView implements InAppWebVie
     settings.setFixedFontFamily(customSettings.fixedFontFamily);
     if (customSettings.forceDark != null) {
       if (WebViewFeature.isFeatureSupported(WebViewFeature.FORCE_DARK))
-        WebSettingsCompat.setForceDark(settings, customSettings.forceDark);
+        CompatSettings.run(() -> WebSettingsCompat.setForceDark(settings, customSettings.forceDark));
       else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q)
         settings.setForceDark(customSettings.forceDark);
     }
     if (customSettings.forceDarkStrategy != null && WebViewFeature.isFeatureSupported(WebViewFeature.FORCE_DARK_STRATEGY)) {
-      try {
-        // for some reason the setForceDarkStrategy method could throw a ClassCastException
-        // from the Android WebView Chromium library.
-        WebSettingsCompat.setForceDarkStrategy(settings, customSettings.forceDarkStrategy);
-      } catch (Exception e) {
-        e.printStackTrace();
-      }
+      CompatSettings.run(() -> WebSettingsCompat.setForceDarkStrategy(settings, customSettings.forceDarkStrategy));
     }
     settings.setGeolocationEnabled(customSettings.geolocationEnabled);
     if (customSettings.layoutAlgorithm != null) {
@@ -486,7 +480,7 @@ final public class InAppWebView extends InputAwareWebView implements InAppWebVie
     setInitialScale(customSettings.initialScale);
     settings.setNeedInitialFocus(customSettings.needInitialFocus);
     if (WebViewFeature.isFeatureSupported(WebViewFeature.OFF_SCREEN_PRERASTER))
-      WebSettingsCompat.setOffscreenPreRaster(settings, customSettings.offscreenPreRaster);
+      CompatSettings.run(() -> WebSettingsCompat.setOffscreenPreRaster(settings, customSettings.offscreenPreRaster));
     else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M)
       settings.setOffscreenPreRaster(customSettings.offscreenPreRaster);
     settings.setSansSerifFontFamily(customSettings.sansSerifFontFamily);
@@ -541,34 +535,33 @@ final public class InAppWebView extends InputAwareWebView implements InAppWebVie
     }
 
     if (WebViewFeature.isFeatureSupported(WebViewFeature.ALGORITHMIC_DARKENING) && Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-      WebSettingsCompat.setAlgorithmicDarkeningAllowed(settings, customSettings.algorithmicDarkeningAllowed);
+      CompatSettings.run(() -> WebSettingsCompat.setAlgorithmicDarkeningAllowed(settings, customSettings.algorithmicDarkeningAllowed));
     }
     if (WebViewFeature.isFeatureSupported(WebViewFeature.ENTERPRISE_AUTHENTICATION_APP_LINK_POLICY)) {
-      WebSettingsCompat.setEnterpriseAuthenticationAppLinkPolicyEnabled(settings, customSettings.enterpriseAuthenticationAppLinkPolicyEnabled);
+      CompatSettings.run(() -> WebSettingsCompat.setEnterpriseAuthenticationAppLinkPolicyEnabled(settings, customSettings.enterpriseAuthenticationAppLinkPolicyEnabled));
     }
     if (customSettings.requestedWithHeaderOriginAllowList != null &&
             WebViewFeature.isFeatureSupported(WebViewFeature.REQUESTED_WITH_HEADER_ALLOW_LIST)) {
-      WebSettingsCompat.setRequestedWithHeaderOriginAllowList(settings, customSettings.requestedWithHeaderOriginAllowList);
+      CompatSettings.run(() -> WebSettingsCompat.setRequestedWithHeaderOriginAllowList(settings, customSettings.requestedWithHeaderOriginAllowList));
     }
     if (customSettings.attributionRegistrationBehavior != null &&
             WebViewFeature.isFeatureSupported(WebViewFeature.ATTRIBUTION_REGISTRATION_BEHAVIOR)) {
-      WebSettingsCompat.setAttributionRegistrationBehavior(settings, customSettings.attributionRegistrationBehavior);
+      CompatSettings.run(() -> WebSettingsCompat.setAttributionRegistrationBehavior(settings, customSettings.attributionRegistrationBehavior));
     }
     if (customSettings.webViewMediaIntegrityApiStatus != null &&
             WebViewFeature.isFeatureSupported(WebViewFeature.WEBVIEW_MEDIA_INTEGRITY_API_STATUS)) {
-      WebSettingsCompat.setWebViewMediaIntegrityApiStatus(settings,
-              new WebViewMediaIntegrityApiStatusConfig.Builder(customSettings.webViewMediaIntegrityApiStatus).build());
+      CompatSettings.run(() -> WebSettingsCompat.setWebViewMediaIntegrityApiStatus(settings,
+              new WebViewMediaIntegrityApiStatusConfig.Builder(customSettings.webViewMediaIntegrityApiStatus).build()));
     }
     if (customSettings.backForwardCacheEnabled != null &&
             WebViewFeature.isFeatureSupported(WebViewFeature.BACK_FORWARD_CACHE)) {
-      WebSettingsCompat.setBackForwardCacheEnabled(settings, customSettings.backForwardCacheEnabled);
+      CompatSettings.run(() -> WebSettingsCompat.setBackForwardCacheEnabled(settings, customSettings.backForwardCacheEnabled));
     }
     // [WebSpace fork patch] Apply UA-CH metadata if present.
     if (WebViewFeature.isFeatureSupported(WebViewFeature.USER_AGENT_METADATA)
         && customSettings.userAgentMetadata != null) {
-      WebSettingsCompat.setUserAgentMetadata(
-          settings,
-          buildUserAgentMetadata(customSettings.userAgentMetadata));
+      androidx.webkit.UserAgentMetadata userAgentMetadata = buildUserAgentMetadata(customSettings.userAgentMetadata);
+      CompatSettings.run(() -> WebSettingsCompat.setUserAgentMetadata(settings, userAgentMetadata));
     }
 
     contentBlockerHandler.getRuleList().clear();
@@ -997,7 +990,7 @@ final public class InAppWebView extends InputAwareWebView implements InAppWebVie
 
     if (newSettingsMap.get("safeBrowsingEnabled") != null && customSettings.safeBrowsingEnabled != newCustomSettings.safeBrowsingEnabled) {
       if (WebViewFeature.isFeatureSupported(WebViewFeature.SAFE_BROWSING_ENABLE))
-        WebSettingsCompat.setSafeBrowsingEnabled(settings, newCustomSettings.safeBrowsingEnabled);
+        CompatSettings.run(() -> WebSettingsCompat.setSafeBrowsingEnabled(settings, newCustomSettings.safeBrowsingEnabled));
       else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O)
         settings.setSafeBrowsingEnabled(newCustomSettings.safeBrowsingEnabled);
     }
@@ -1114,7 +1107,7 @@ final public class InAppWebView extends InputAwareWebView implements InAppWebVie
             (customSettings.disabledActionModeMenuItems == null ||
                     !customSettings.disabledActionModeMenuItems.equals(newCustomSettings.disabledActionModeMenuItems))) {
       if (WebViewFeature.isFeatureSupported(WebViewFeature.DISABLED_ACTION_MODE_MENU_ITEMS))
-        WebSettingsCompat.setDisabledActionModeMenuItems(settings, newCustomSettings.disabledActionModeMenuItems);
+        CompatSettings.run(() -> WebSettingsCompat.setDisabledActionModeMenuItems(settings, newCustomSettings.disabledActionModeMenuItems));
       else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N)
         settings.setDisabledActionModeMenuItems(newCustomSettings.disabledActionModeMenuItems);
     }
@@ -1127,7 +1120,7 @@ final public class InAppWebView extends InputAwareWebView implements InAppWebVie
 
     if (newSettingsMap.get("forceDark") != null && !Util.objEquals(customSettings.forceDark, newCustomSettings.forceDark)) {
       if (WebViewFeature.isFeatureSupported(WebViewFeature.FORCE_DARK))
-        WebSettingsCompat.setForceDark(settings, newCustomSettings.forceDark);
+        CompatSettings.run(() -> WebSettingsCompat.setForceDark(settings, newCustomSettings.forceDark));
       else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q)
         settings.setForceDark(newCustomSettings.forceDark);
     }
@@ -1135,13 +1128,7 @@ final public class InAppWebView extends InputAwareWebView implements InAppWebVie
     if (newSettingsMap.get("forceDarkStrategy") != null &&
             !Util.objEquals(customSettings.forceDarkStrategy, newCustomSettings.forceDarkStrategy) &&
             WebViewFeature.isFeatureSupported(WebViewFeature.FORCE_DARK_STRATEGY)) {
-      try {
-        // for some reason the setForceDarkStrategy method could throw a ClassCastException
-        // from the Android WebView Chromium library.
-        WebSettingsCompat.setForceDarkStrategy(settings, newCustomSettings.forceDarkStrategy);
-      } catch (Exception e) {
-        e.printStackTrace();
-      }
+      CompatSettings.run(() -> WebSettingsCompat.setForceDarkStrategy(settings, newCustomSettings.forceDarkStrategy));
     }
 
     if (newSettingsMap.get("geolocationEnabled") != null && customSettings.geolocationEnabled != newCustomSettings.geolocationEnabled)
@@ -1175,7 +1162,7 @@ final public class InAppWebView extends InputAwareWebView implements InAppWebVie
 
     if (newSettingsMap.get("offscreenPreRaster") != null && customSettings.offscreenPreRaster != newCustomSettings.offscreenPreRaster) {
       if (WebViewFeature.isFeatureSupported(WebViewFeature.OFF_SCREEN_PRERASTER))
-        WebSettingsCompat.setOffscreenPreRaster(settings, newCustomSettings.offscreenPreRaster);
+        CompatSettings.run(() -> WebSettingsCompat.setOffscreenPreRaster(settings, newCustomSettings.offscreenPreRaster));
       else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M)
         settings.setOffscreenPreRaster(newCustomSettings.offscreenPreRaster);
     }
@@ -1281,42 +1268,41 @@ final public class InAppWebView extends InputAwareWebView implements InAppWebVie
     if (newSettingsMap.get("algorithmicDarkeningAllowed") != null &&
             !Util.objEquals(customSettings.algorithmicDarkeningAllowed, newCustomSettings.algorithmicDarkeningAllowed) &&
             WebViewFeature.isFeatureSupported(WebViewFeature.ALGORITHMIC_DARKENING) && Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-      WebSettingsCompat.setAlgorithmicDarkeningAllowed(settings, newCustomSettings.algorithmicDarkeningAllowed);
+      CompatSettings.run(() -> WebSettingsCompat.setAlgorithmicDarkeningAllowed(settings, newCustomSettings.algorithmicDarkeningAllowed));
     }
     if (newSettingsMap.get("enterpriseAuthenticationAppLinkPolicyEnabled") != null &&
             !Util.objEquals(customSettings.enterpriseAuthenticationAppLinkPolicyEnabled, newCustomSettings.enterpriseAuthenticationAppLinkPolicyEnabled) &&
             WebViewFeature.isFeatureSupported(WebViewFeature.ENTERPRISE_AUTHENTICATION_APP_LINK_POLICY)) {
-      WebSettingsCompat.setEnterpriseAuthenticationAppLinkPolicyEnabled(settings, newCustomSettings.enterpriseAuthenticationAppLinkPolicyEnabled);
+      CompatSettings.run(() -> WebSettingsCompat.setEnterpriseAuthenticationAppLinkPolicyEnabled(settings, newCustomSettings.enterpriseAuthenticationAppLinkPolicyEnabled));
     }
     if (newSettingsMap.get("requestedWithHeaderOriginAllowList") != null &&
             !Util.objEquals(customSettings.requestedWithHeaderOriginAllowList, newCustomSettings.requestedWithHeaderOriginAllowList) &&
             WebViewFeature.isFeatureSupported(WebViewFeature.REQUESTED_WITH_HEADER_ALLOW_LIST)) {
-      WebSettingsCompat.setRequestedWithHeaderOriginAllowList(settings, newCustomSettings.requestedWithHeaderOriginAllowList);
+      CompatSettings.run(() -> WebSettingsCompat.setRequestedWithHeaderOriginAllowList(settings, newCustomSettings.requestedWithHeaderOriginAllowList));
     }
     if (newSettingsMap.get("attributionRegistrationBehavior") != null &&
             !Util.objEquals(customSettings.attributionRegistrationBehavior, newCustomSettings.attributionRegistrationBehavior) &&
             WebViewFeature.isFeatureSupported(WebViewFeature.ATTRIBUTION_REGISTRATION_BEHAVIOR)) {
-      WebSettingsCompat.setAttributionRegistrationBehavior(settings, newCustomSettings.attributionRegistrationBehavior);
+      CompatSettings.run(() -> WebSettingsCompat.setAttributionRegistrationBehavior(settings, newCustomSettings.attributionRegistrationBehavior));
     }
     if (newSettingsMap.get("webViewMediaIntegrityApiStatus") != null &&
             !Util.objEquals(customSettings.webViewMediaIntegrityApiStatus, newCustomSettings.webViewMediaIntegrityApiStatus) &&
             WebViewFeature.isFeatureSupported(WebViewFeature.WEBVIEW_MEDIA_INTEGRITY_API_STATUS)) {
-      WebSettingsCompat.setWebViewMediaIntegrityApiStatus(settings,
-              new WebViewMediaIntegrityApiStatusConfig.Builder(newCustomSettings.webViewMediaIntegrityApiStatus).build());
+      CompatSettings.run(() -> WebSettingsCompat.setWebViewMediaIntegrityApiStatus(settings,
+              new WebViewMediaIntegrityApiStatusConfig.Builder(newCustomSettings.webViewMediaIntegrityApiStatus).build()));
     }
     if (newSettingsMap.get("backForwardCacheEnabled") != null &&
             !Util.objEquals(customSettings.backForwardCacheEnabled, newCustomSettings.backForwardCacheEnabled) &&
             WebViewFeature.isFeatureSupported(WebViewFeature.BACK_FORWARD_CACHE)) {
-      WebSettingsCompat.setBackForwardCacheEnabled(settings, newCustomSettings.backForwardCacheEnabled);
+      CompatSettings.run(() -> WebSettingsCompat.setBackForwardCacheEnabled(settings, newCustomSettings.backForwardCacheEnabled));
     }
     // [WebSpace fork patch] Apply UA-CH metadata diff in setSettings.
     if (newSettingsMap.get("userAgentMetadata") != null
         && !Util.objEquals(customSettings.userAgentMetadata, newCustomSettings.userAgentMetadata)
         && WebViewFeature.isFeatureSupported(WebViewFeature.USER_AGENT_METADATA)
         && newCustomSettings.userAgentMetadata != null) {
-      WebSettingsCompat.setUserAgentMetadata(
-          settings,
-          buildUserAgentMetadata(newCustomSettings.userAgentMetadata));
+      androidx.webkit.UserAgentMetadata userAgentMetadata = buildUserAgentMetadata(newCustomSettings.userAgentMetadata);
+      CompatSettings.run(() -> WebSettingsCompat.setUserAgentMetadata(settings, userAgentMetadata));
     }
 
     if (plugin != null) {
