@@ -1,0 +1,6 @@
+# platform	key	why the parser does not read it yet
+# A key the declaration says a platform supports and its parser drops. This
+# list only shrinks: a new drop fails the gate, and so does a listed one that
+# is now read, until its line goes.
+ios	javaScriptHandlersForMainFrameOnly	upstream: no Swift property, and userContentController never checks frameInfo.isMainFrame
+macos	javaScriptHandlersForMainFrameOnly	upstream: no Swift property, and userContentController never checks frameInfo.isMainFrame
