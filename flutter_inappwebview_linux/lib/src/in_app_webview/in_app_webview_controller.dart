@@ -1856,6 +1856,14 @@ class LinuxInAppWebViewController extends PlatformInAppWebViewController
     return await channel?.invokeMethod<Uint8List?>('takeScreenshot', args);
   }
 
+  // [WebSpace fork patch] The view's own network session, so a container's cache, not the default session's.
+  @override
+  @Deprecated("Use InAppWebViewController.clearAllCache instead")
+  Future<void> clearCache() async {
+    Map<String, dynamic> args = <String, dynamic>{};
+    await channel?.invokeMethod('clearCache', args);
+  }
+
   @override
   Future<Uint8List?> saveState() async {
     Map<String, dynamic> args = <String, dynamic>{};

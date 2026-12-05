@@ -1,2 +1,1 @@
 # platform_call	platform	method	why the fork does not answer it yet
-webViewClearCache	linux	clearCache	deprecated for clearAllCache and never declared on Linux; WebSpace's _native reads the UnimplementedError as a no-op, so its cacheCleared tier frees nothing there

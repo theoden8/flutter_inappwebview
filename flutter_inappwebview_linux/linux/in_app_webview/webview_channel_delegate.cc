@@ -673,6 +673,40 @@ void WebViewChannelDelegate::HandleMethodCall(FlMethodCall* method_call) {
     return;
   }
 
+  // [WebSpace fork patch] Clears the caches of this view's network session, which
+  // is its container's when it has one; clearAllCache clears only the default session.
+  if (string_equals(methodName, "clearCache")) {
+    WebKitNetworkSession* session = webkit_web_view_get_network_session(webView->webview());
+    WebKitWebsiteDataManager* data_manager =
+        session != nullptr ? webkit_network_session_get_website_data_manager(session) : nullptr;
+    if (data_manager == nullptr) {
+      fl_method_call_respond_success(method_call, nullptr, nullptr);
+      return;
+    }
+    g_object_ref(method_call);
+    webkit_website_data_manager_clear(
+        data_manager,
+        static_cast<WebKitWebsiteDataTypes>(WEBKIT_WEBSITE_DATA_MEMORY_CACHE |
+                                            WEBKIT_WEBSITE_DATA_DISK_CACHE |
+                                            WEBKIT_WEBSITE_DATA_OFFLINE_APPLICATION_CACHE),
+        0, nullptr,
+        [](GObject* source_object, GAsyncResult* res, gpointer user_data) {
+          auto* call = static_cast<FlMethodCall*>(user_data);
+          GError* error = nullptr;
+          webkit_website_data_manager_clear_finish(
+              WEBKIT_WEBSITE_DATA_MANAGER(source_object), res, &error);
+          if (error != nullptr) {
+            fl_method_call_respond_error(call, "CLEAR_CACHE_ERROR", error->message, nullptr, nullptr);
+            g_error_free(error);
+          } else {
+            fl_method_call_respond_success(call, nullptr, nullptr);
+          }
+          g_object_unref(call);
+        },
+        method_call);
+    return;
+  }
+
   if (string_equals(methodName, "saveState")) {
     auto state = webView->saveState();
     if (state.has_value() && !state->empty()) {

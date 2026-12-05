@@ -1480,7 +1480,13 @@ abstract class PlatformInAppWebViewController extends PlatformInterface
   ///
   ///{@macro flutter_inappwebview_platform_interface.PlatformInAppWebViewController.clearCache.supported_platforms}
   @SupportedPlatforms(
-    platforms: [AndroidPlatform(), IOSPlatform(), MacOSPlatform()],
+    platforms: [
+      AndroidPlatform(),
+      IOSPlatform(),
+      MacOSPlatform(),
+      // [WebSpace fork patch] Linux answers it on the view's own network session.
+      LinuxPlatform(),
+    ],
   )
   @Deprecated("Use InAppWebViewController.clearAllCache instead")
   Future<void> clearCache() {
