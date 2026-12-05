@@ -68,31 +68,27 @@ declaration by `codegen`. Today 29 of 105 are held.
 (`WEBSPACE_REPO` names another source, a local checkout among them), runs its
 formal printer and keeps the contract per commit. The pin moves when the app
 changes what it awaits of the fork, as `pubspec.yaml` there moves to this
-fork's tag. The refusals column is read, not held: the app turns some
-platform errors into reply values at its own wrapper (`ContainerNative`
-answers `false`), which the fork cannot see.
+fork's tag. Its `on_error` column says where a native error exit of each
+method lands in the app (absorbed by its wrapper, reported as a value a step
+reads, or refused with the failure a step's `Refused` arm takes), each held
+there by `test/fork_errors_test.dart`; a row naming none fails here.
 
 ## Next steps
 
 One at a time, each its own gate with its planted mistakes, in the order of
 owed rows each would retire:
 
-1. **The contract's refusals.** Each native error exit of a contract
-   method (Java's `result.error`, Swift's `FlutterError`, Linux's
-   `fl_method_error_response_new`) against the row's refusals, once webspace
-   prints which of its wrappers answer an error as a value. The orderings the
-   model assumes stay source checks here: `when_destroyed` holds the first.
-2. **JS bridge frame identity, SEC-045** (8 rows). The injected bridge
+1. **JS bridge frame identity, SEC-045** (8 rows). The injected bridge
    scripts in Node: main frame only on Linux, origin from the engine on
    Android.
-3. **User agent metadata seam** (6 rows). The keys `UserAgentMetadata.toMap`
+2. **User agent metadata seam** (6 rows). The keys `UserAgentMetadata.toMap`
    sends against `InAppWebView.buildUserAgentMetadata`, and a platform
    interface test through the public library for the export and the
    constructor parameter.
-4. **Readback seam** (2 rows). Every key a parser reads, its `toMap()` /
+3. **Readback seam** (2 rows). Every key a parser reads, its `toMap()` /
    `toFlValue()` writes back, so `getSettings()` (which webspace_app's
    `settings_seam_test.dart` compares against) reports what the engine holds.
-5. **Enum reads that fail closed.** 20 generated `fromMap` reads end in `!`,
+4. **Enum reads that fail closed.** 20 generated `fromMap` reads end in `!`,
    so a value a newer OS sends that the Dart enum lacks throws inside the
    event (as `WebResourceError` did, upstream #2900): `PermissionRequest`,
    `ConsoleMessage`, `ShowFileChooserRequest`, `WebMessage`, `UserScript`,
@@ -100,8 +96,8 @@ owed rows each would retire:
    `TrustedWebActivityImmersiveDisplayMode`, two in `InAppWebViewSettings` and
    the Windows process types. A fallback in the generator, which the
    codegen gate then holds every `.g.dart` to.
-6. **Swift type check.** The iOS and macOS sources through `swiftc
+5. **Swift type check.** The iOS and macOS sources through `swiftc
    -typecheck` on Linux, as webspace_app's `tool/swift_typecheck` does. It
    compiles 30 owed sites but holds none of what WebKit does with them.
-7. **Native shared state (BUG-007).** The fork's Java, Kotlin and Swift
+6. **Native shared state (BUG-007).** The fork's Java, Kotlin and Swift
    fields reached from a callback thread, held to one owner or one lock.

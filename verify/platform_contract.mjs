@@ -3,15 +3,19 @@
 // to this fork per channel and platform: the Dart file that opens the channel
 // invokes each method, and a native handler of that channel answers it. A
 // channel's handlers are the unit that declares its name, when it dispatches,
-// and each *ChannelDelegate that unit names. The refusals column is read but
-// not held: the app turns some platform errors into reply values at its
-// wrapper (ContainerNative answers false), which the fork cannot see.
+// and each *ChannelDelegate that unit names. The on_error column says what the
+// app makes of a native error exit: absorbed by its wrapper, reported as a
+// value a step reads, or refused with the failure a step's Refused arm takes,
+// each held there by fork_errors_test.dart; a row naming none is refused here,
+// so no native error exit of a contract method lands where the model has no
+// path.
 import { readFileSync } from 'node:fs';
 import { basename } from 'node:path';
 import { root, stripComments } from './settings_seam.mjs';
 import { readPackage, readers } from './method_channels.mjs';
 
-export const header = '# platform_call\tchannel\tmethods\trefusals\tplatforms';
+export const header = '# platform_call\tchannel\tmethods\ton_error\tplatforms';
+const onErrors = /^(absorbed|reported|refused:\w+(,\w+)*)$/;
 const platforms = ['android', 'ios', 'macos', 'linux'];
 const lang = { android: 'java', ios: 'swift', macos: 'swift', linux: 'linux' };
 
@@ -19,11 +23,12 @@ export function readContract(text) {
   const [first, ...lines] = text.split('\n').filter(Boolean);
   if (first !== header) throw new Error(`platform_contract.tsv: header is not ${header}`);
   return lines.map((line, i) => {
-    const [call, channel, methods, refusals, on, ...rest] = line.split('\t');
+    const [call, channel, methods, onError, on, ...rest] = line.split('\t');
     if (on === undefined || rest.length) throw new Error(`platform_contract.tsv:${i + 2}: want five columns`);
+    if (!onErrors.test(onError)) throw new Error(`platform_contract.tsv:${i + 2}: no path for a native error: '${onError}'`);
     const unknown = on.split(',').filter((p) => !platforms.includes(p));
     if (unknown.length) throw new Error(`platform_contract.tsv:${i + 2}: no platform ${unknown}`);
-    return { call, channel, methods: methods.split(','), refusals: refusals ? refusals.split(',') : [], on: on.split(',') };
+    return { call, channel, methods: methods.split(','), onError, on: on.split(',') };
   });
 }
 

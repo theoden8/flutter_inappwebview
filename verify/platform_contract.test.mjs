@@ -45,9 +45,9 @@ function planted(platform, fileEnd, from, to) {
 
 test('the planted rows hold before their plants', () => {
   assert.deepEqual(check(contract(
-    `cookieSet\t${cookies}\tsetCookie\tCookieJarFailure\tandroid,ios,macos,linux`,
-    `webViewSaveState\t${webView}\tsaveState\t\tandroid,ios,macos,linux`,
-    `headlessClose\t${headlessView}\tdispose\tHeadlessCloseFailure\tandroid,ios,macos,linux`,
+    `cookieSet\t${cookies}\tsetCookie\trefused:CookieJarFailure\tandroid,ios,macos,linux`,
+    `webViewSaveState\t${webView}\tsaveState\tabsorbed\tandroid,ios,macos,linux`,
+    `headlessClose\t${headlessView}\tdispose\trefused:HeadlessCloseFailure\tandroid,ios,macos,linux`,
   ), allSources()), []);
 });
 
@@ -55,30 +55,32 @@ test('caught: a method answered only on another channel', () => {
   const sources = planted('android', '/MyCookieManager.java', 'case "setCookie":', 'case "setCookieX":');
   const proxy = sources.android.native.find(({ file }) => file.endsWith('/ProxyManager.java'));
   proxy.src = proxy.src.replace('case "setProxyOverride":', 'case "setCookie":\n      case "setProxyOverride":');
-  assert.deepEqual(check(contract(`cookieSet\t${cookies}\tsetCookie\t\tandroid`), sources),
+  assert.deepEqual(check(contract(`cookieSet\t${cookies}\tsetCookie\tabsorbed\tandroid`), sources),
     [`cookieSet\tandroid\tsetCookie not answered on ${cookies}`]);
 });
 
 test('caught: a channel whose delegate the declaring class no longer names', () => {
   const sources = planted('ios', '/InAppWebView/InAppWebView.swift', 'WebViewChannelDelegate', 'ViewDelegate');
-  assert.deepEqual(check(contract(`webViewSaveState\t${webView}\tsaveState\t\tios`), sources),
+  assert.deepEqual(check(contract(`webViewSaveState\t${webView}\tsaveState\tabsorbed\tios`), sources),
     [`webViewSaveState\tios\tno handler dispatches for ${webView}`]);
 });
 
 test('caught: a method the Dart side stops sending', () => {
   const sources = planted('linux', 'in_app_webview/headless_in_app_webview.dart',
     "invokeMethod('dispose'", "invokeMethod('disposeX'");
-  assert.deepEqual(check(contract(`headlessClose\t${headlessView}\tdispose\t\tlinux`), sources),
+  assert.deepEqual(check(contract(`headlessClose\t${headlessView}\tdispose\tabsorbed\tlinux`), sources),
     [`headlessClose\tlinux\tdispose not invoked where ${headlessView} is opened`]);
 });
 
 test('caught: a channel no platform names', () => {
   const renamed = 'com.pichillilorenzo/flutter_inappwebview_cookiejar';
-  assert.deepEqual(check(contract(`cookieSet\t${renamed}\tsetCookie\t\tmacos`), allSources()),
+  assert.deepEqual(check(contract(`cookieSet\t${renamed}\tsetCookie\tabsorbed\tmacos`), allSources()),
     [`cookieSet\tmacos\tno native unit names ${renamed}`]);
 });
 
 test('a contract the printer did not write is refused', () => {
   assert.throws(() => readContract('# call\tchannel\n'), /header/);
-  assert.throws(() => contract(`cookieSet\t${cookies}\tsetCookie\t\twindows`), /no platform windows/);
+  assert.throws(() => contract(`cookieSet\t${cookies}\tsetCookie\tabsorbed\twindows`), /no platform windows/);
+  assert.throws(() => contract(`cookieSet\t${cookies}\tsetCookie\t\tmacos`), /no path for a native error/);
+  assert.throws(() => contract(`cookieSet\t${cookies}\tsetCookie\trefused:\tmacos`), /no path for a native error/);
 });
