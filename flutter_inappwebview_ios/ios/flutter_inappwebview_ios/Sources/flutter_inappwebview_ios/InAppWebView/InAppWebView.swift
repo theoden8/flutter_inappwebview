@@ -313,6 +313,55 @@ public class InAppWebView: WKWebView, UIScrollViewDelegate, WKUIDelegate,
         })
     }
     
+    // [WebSpace fork patch] A back or forward swipe puts its transition in a
+    // container WebKit adds beside the scroll view, then lays the target page's
+    // pane in it as UIKit starts the transition, in the same turn. Where WebKit
+    // kept no snapshot of that page (history restored from interactionState) the
+    // pane has no contents and WebKit's white, which `navigationGestureBackdropColor`
+    // replaces. Found by WebKit's layer names (ViewGestureControllerIOS.mm): if
+    // they change, the pane stays white.
+    public override func didAddSubview(_ subview: UIView) {
+        super.didAddSubview(subview)
+        guard subview.layer.name == "SwipeTransitionContainer",
+              let hex = settings?.navigationGestureBackdropColor, !hex.isEmpty else {
+            return
+        }
+        let backdrop = UIColor(hexString: hex)
+        DispatchQueue.main.async { [weak subview] in
+            guard let container = subview,
+                  let pane = InAppWebView.swipeSnapshotPane(in: container),
+                  pane.layer.contents == nil,
+                  InAppWebView.isWhite(pane.backgroundColor) else {
+                return
+            }
+            pane.backgroundColor = backdrop
+        }
+    }
+
+    private static func swipeSnapshotPane(in view: UIView) -> UIView? {
+        for child in view.subviews {
+            if child.layer.name == "SwipeSnapshot" {
+                return child
+            }
+            // The live page's clipping view holds the whole web content.
+            if child.layer.name == "LiveSwipeViewClipping" {
+                continue
+            }
+            if let found = swipeSnapshotPane(in: child) {
+                return found
+            }
+        }
+        return nil
+    }
+
+    private static func isWhite(_ color: UIColor?) -> Bool {
+        var red: CGFloat = 0, green: CGFloat = 0, blue: CGFloat = 0, alpha: CGFloat = 0
+        guard let color = color, color.getRed(&red, green: &green, blue: &blue, alpha: &alpha) else {
+            return false
+        }
+        return red == 1 && green == 1 && blue == 1 && alpha == 1
+    }
+
     public override func hitTest(_ point: CGPoint, with event: UIEvent?) -> UIView? {
         lastTouchPoint = point
         lastTouchPointTimestamp = Int64(Date().timeIntervalSince1970 * 1000)

@@ -2178,6 +2178,15 @@ as it can cause framerate drops on animations in Android 9 and lower (see [Hybri
   )
   Color_? underPageBackgroundColor;
 
+  ///The color of the previous page's pane during a back or forward swipe
+  ///([allowsBackForwardNavigationGestures]) when WebKit kept no snapshot of
+  ///that page, as for history restored from saved state. WebKit draws such a
+  ///pane white.
+  ///
+  ///The default value is `null`, which leaves WebKit's white.
+  @SupportedPlatforms(platforms: [IOSPlatform()])
+  Color_? navigationGestureBackdropColor;
+
   ///A Boolean value indicating whether text interaction is enabled or not.
   ///The default value is `true`.
   @SupportedPlatforms(
@@ -3659,6 +3668,7 @@ as it can cause framerate drops on animations in Android 9 and lower (see [Hybri
     this.disableLongPressContextMenuOnLinks = false,
     this.disableInputAccessoryView = false,
     this.underPageBackgroundColor,
+    this.navigationGestureBackdropColor,
     this.isTextInteractionEnabled = true,
     this.isSiteSpecificQuirksModeEnabled = true,
     this.upgradeKnownHostsToHTTPS = true,

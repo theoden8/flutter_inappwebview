@@ -95,6 +95,10 @@ public class InAppWebViewSettings: ISettings<InAppWebView> {
     var disableLongPressContextMenuOnLinks = false
     var disableInputAccessoryView = false
     var underPageBackgroundColor: String?
+    // [WebSpace fork patch] The pane a back or forward swipe shows for a page
+    // WebKit kept no snapshot of, which WebKit draws white: hex, as
+    // `underPageBackgroundColor`. Nil keeps the white.
+    var navigationGestureBackdropColor: String?
     var isTextInteractionEnabled = true
     var isSiteSpecificQuirksModeEnabled = true
     var upgradeKnownHostsToHTTPS = true
