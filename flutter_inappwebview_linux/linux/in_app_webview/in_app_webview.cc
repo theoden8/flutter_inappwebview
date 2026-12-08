@@ -4419,20 +4419,16 @@ WebKitWebView* InAppWebView::OnCreateWebView(WebKitWebView* web_view,
 
   callback->nonNullSuccess = [](bool handledByClient) { return !handledByClient; };
 
-  // Capture for cleanup on default behaviour
+  // [WebSpace fork patch] A declined window is dropped, as on Android:
+  // upstream loaded its URL into this webview, so a handler that refused a
+  // window (a blocked hop, an intent it resolved itself) had the platform
+  // navigate the parent anyway.
   auto* manager = self->manager_;
-  auto* parentWebview = self->webview_;
-  std::string captured_url = url_to_load.value_or("");
   int64_t capturedWindowId = windowId;
-  
-  callback->defaultBehaviour = [manager, parentWebview, captured_url, capturedWindowId](std::optional<bool>) {
-    // If the Dart side doesn't handle the window, clean up and load in current view
+
+  callback->defaultBehaviour = [manager, capturedWindowId](std::optional<bool>) {
     if (manager != nullptr) {
       manager->RemoveWindowWebView(capturedWindowId);
-    }
-    // Load the URL in the parent view instead
-    if (!captured_url.empty() && parentWebview != nullptr) {
-      webkit_web_view_load_uri(parentWebview, captured_url.c_str());
     }
   };
 
