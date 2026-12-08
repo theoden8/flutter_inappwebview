@@ -2882,11 +2882,14 @@ public class InAppWebView: WKWebView, UIScrollViewDelegate, WKUIDelegate,
         callback.nonNullSuccess = { (handledByClient: Bool) in
             return !handledByClient
         }
-        callback.defaultBehaviour = { [weak self] (handledByClient: Bool?) in
-            if inAppWebViewManager?.windowWebViews[windowId] != nil {
-                inAppWebViewManager?.windowWebViews.removeValue(forKey: windowId)
+        // [WebSpace fork patch] A declined window is dropped, as on Android:
+        // upstream loaded its request into this webview, so a handler that
+        // refused a window (a blocked hop, an intent it resolved itself)
+        // had the platform navigate the parent anyway.
+        callback.defaultBehaviour = { (handledByClient: Bool?) in
+            if let transport = inAppWebViewManager?.windowWebViews.removeValue(forKey: windowId) {
+                transport.webView.stopLoading()
             }
-            self?.loadUrl(urlRequest: navigationAction.request, allowingReadAccessTo: nil)
         }
         callback.error = { [weak callback] (code: String, message: String?, details: Any?) in
             print(code + ", " + (message ?? ""))
