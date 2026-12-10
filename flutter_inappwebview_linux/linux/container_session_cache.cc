@@ -19,9 +19,8 @@ container_session_cache() {
 // $XDG_CACHE_HOME. Upstream's roots had no app ID, so every app on the plugin
 // shared one folder: two apps naming a container alike shared its cookies and
 // storage, and nothing could remove one app's sites. Containers made before
-// this stay in the shared flutter_inappwebview/containers folders: the plugin
-// cannot tell which app made them, so the app that knows its own moves them
-// here before its first container webview.
+// this stay in the shared flutter_inappwebview/containers folders, unread:
+// the plugin cannot tell which app made them, so it does not move them.
 std::filesystem::path container_data_root() {
   return std::filesystem::path(g_get_user_data_dir()) / "flutter_inappwebview" /
          resolve_application_id_sanitized() / "containers";
