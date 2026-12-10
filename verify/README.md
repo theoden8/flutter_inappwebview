@@ -43,6 +43,7 @@ shape; a fix lands only where a check found something.
 | [codegen](codegen.sh) | a `.g.dart` of the platform interface that is not what its declaration builds: deleted in a copy, built again by `build_runner`, compared byte for byte (a hand edit, or a declaration changed without building) | none |
 | [dart_analyze](dart_analyze.sh) | an analyzer error or warning in any package, each resolved against its siblings as the app's `dependency_overrides` resolve them (a package's own pubspec names the hosted interface, which lacks the fork's types), so an interface change a platform does not follow fails | [dart_analyze_debt.tsv](dart_analyze_debt.tsv) |
 | [declined_window](declined_window.test.mjs) | a window the Dart side declines loaded into the parent webview: the decline body of each platform's window callback, read from source, calling a load (upstream did on iOS, macOS and Linux; webspace_app NESTED-011, EXT-009) | none |
+| [app_storage](app_storage.test.mjs) | a Linux store on disk not under the app's ID: each store's path, read from source, taking `resolve_application_id_sanitized()`, and no path under `flutter_inappwebview/` built outside a listed store (upstream's container roots were shared by every app on the plugin, so two apps naming a container alike shared its cookies, and no uninstall could remove one app's sites) | none |
 | [patch_ledger](patch_ledger.mjs) | a `[WebSpace fork patch]` site the [ledger](patch_ledger.tsv) does not list, a row whose site is gone, a gate name with no gate, and the held count falling below its floor in [levels.tsv](levels.tsv), or rising without the floor being raised | the owed rows |
 | [settings_seam](settings_seam.mjs) | a key `InAppWebViewSettings.toMap()` sends to a platform its `@SupportedPlatforms` names, which that platform's parser drops: no `case` in Android's `parse()`, no lookup in Linux's constructor, or on iOS and macOS neither a read in `parse()` nor a property Objective-C can see (webspace_app BUG-014, caution 7) | [settings_seam_debt.tsv](settings_seam_debt.tsv) |
 
@@ -58,7 +59,7 @@ Every `[WebSpace fork patch]` in the code is a row of
 with what would hold it. A gate is named only where breaking what the marker
 says fails it; one that only compiles the file holds nothing there.
 CHANGELOG entries are not read, and `.g.dart` copies are held to their
-declaration by `codegen`. Today 22 of 104 are held.
+declaration by `codegen`. Today 23 of 105 are held.
 
 ## Next steps
 

@@ -3,6 +3,8 @@
 - [WebSpace fork patch] `InAppWebViewSettings.userAgentMetadata` is serialized through to native but WPE has no UA-CH plumbing and the setting is silently ignored. Kept so backup JSON stays portable across platforms.
 - [WebSpace fork patch] `InAppWebViewSettings.disableAnimations` now resolves its WPEPlatform key at compile time: WPE 2.54 renamed `WPE_SETTING_DISABLE_ANIMATIONS` to `WPE_SETTING_REDUCED_MOTION` and dropped the old macro, which broke the build on any WPEPlatform-enabled 2.54 toolchain (Debian sid's wpewebkit 2.54.0-1 is the first to ship `wpe-platform-2.0.pc`). Headers defining neither key skip the setting instead of failing to build.
 
+- [WebSpace fork patch] Containers are stored under the app's ID, as saved credentials, content rule lists and content filters already were: `$XDG_DATA_HOME/flutter_inappwebview/<app-id>/containers/<id>` and `$XDG_CACHE_HOME/flutter_inappwebview/<app-id>/containers/<id>`, instead of a `containers` folder shared by every app on the plugin. `getAllContainerNames` lists only the app's own. **Breaking for existing data:** containers made before this stay in `flutter_inappwebview/containers/` and are not seen; the plugin cannot tell which app made them, so an app moves its own there before its first container webview, or its sites lose their cookies and storage.
+
 ## 0.1.0-beta.2
 
 - Implemented `PlatformContainerController` (`getAllContainerNames`, `hasContainer`, `deleteContainer`, `clearContainerData`) and `InAppWebViewSettings.containerId` via per-container `WebKitNetworkSession`s (WPE WebKit 2.40+)

@@ -1,9 +1,9 @@
 #include "container_session_cache.h"
 
-#include <cstdlib>
 #include <system_error>
 
 #include "proxy_manager.h"
+#include "utils/util.h"
 
 namespace flutter_inappwebview_plugin {
 
@@ -13,24 +13,24 @@ container_session_cache() {
   return cache;
 }
 
+// [WebSpace fork patch] Containers live under the app's own ID, as the
+// credential database, the content rule lists and the content filters do:
+// $XDG_DATA_HOME/flutter_inappwebview/<app-id>/containers and the same under
+// $XDG_CACHE_HOME. Upstream's roots had no app ID, so every app on the plugin
+// shared one folder: two apps naming a container alike shared its cookies and
+// storage, and nothing could remove one app's sites. Containers made before
+// this stay in the shared flutter_inappwebview/containers folders: the plugin
+// cannot tell which app made them, so the app that knows its own moves them
+// here before its first container webview.
 std::filesystem::path container_data_root() {
-  const char* xdg = std::getenv("XDG_DATA_HOME");
-  if (xdg && *xdg) {
-    return std::filesystem::path(xdg) / "flutter_inappwebview" / "containers";
-  }
-  const char* home = std::getenv("HOME");
-  return std::filesystem::path(home ? home : "/tmp") / ".local" / "share" /
-         "flutter_inappwebview" / "containers";
+  return std::filesystem::path(g_get_user_data_dir()) / "flutter_inappwebview" /
+         resolve_application_id_sanitized() / "containers";
 }
 
 std::filesystem::path container_cache_root() {
-  const char* xdg = std::getenv("XDG_CACHE_HOME");
-  if (xdg && *xdg) {
-    return std::filesystem::path(xdg) / "flutter_inappwebview" / "containers";
-  }
-  const char* home = std::getenv("HOME");
-  return std::filesystem::path(home ? home : "/tmp") / ".cache" /
-         "flutter_inappwebview" / "containers";
+  return std::filesystem::path(g_get_user_cache_dir()) /
+         "flutter_inappwebview" / resolve_application_id_sanitized() /
+         "containers";
 }
 
 WebKitNetworkSession* get_or_create_container_session(const std::string& id) {
