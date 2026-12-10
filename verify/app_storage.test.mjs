@@ -40,6 +40,15 @@ export const stores = {
   },
 };
 
+// Where the plugin reads upstream's shared folders, only to move a container
+// out of them into the app's own.
+export const legacy = {
+  container_adopt: {
+    file: `${linux}/container_session_cache.cc`,
+    from: /void adopt_legacy_container\(/,
+  },
+};
+
 // The plugin's folder as a path component: "…/flutter_inappwebview…" in a
 // string, or "flutter_inappwebview" joined with std::filesystem::path's `/`.
 const pluginDir = /"[^"\n]*\/flutter_inappwebview\b[^"\n]*"|\/\s*"flutter_inappwebview"|"flutter_inappwebview"\s*\//g;
@@ -69,6 +78,10 @@ export function shared(sources) {
     assert.ok(body.match(pluginDir), `${name}: no path under flutter_inappwebview in its body`);
     if (!appId.test(body)) missing.push(name);
     bodies.set(file, [...(bodies.get(file) ?? []), [a, b]]);
+  }
+  for (const { file, from } of Object.values(legacy)) {
+    const range = bodyRange(stripComments(sources[file]), from);
+    bodies.set(file, [...(bodies.get(file) ?? []), range]);
   }
   const unlisted = [];
   for (const [file, src] of Object.entries(sources)) {

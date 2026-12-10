@@ -39,6 +39,11 @@ container_session_cache();
 std::filesystem::path container_data_root();
 std::filesystem::path container_cache_root();
 
+// Moves the container `id` from the shared folders upstream kept every
+// app's containers in into this app's roots, when it is there and this app
+// has no container by that id. Called before any use of a container id.
+void adopt_legacy_container(const std::string& id);
+
 // Returns the cached session for `id`, creating it (and the data /
 // cache directories) on first call. Returns nullptr if the runtime
 // libwebkit doesn't expose webkit_network_session_new.

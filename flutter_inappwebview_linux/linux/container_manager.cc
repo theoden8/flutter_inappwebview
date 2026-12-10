@@ -52,6 +52,7 @@ void ContainerManager::HandleMethodCall(FlMethodCall* method_call) {
 
   if (string_equals(method, "hasContainer")) {
     std::string id = get_fl_map_value<std::string>(args, "containerId", "");
+    adopt_legacy_container(id);
     std::error_code ec;
     bool exists = !id.empty() &&
                   std::filesystem::is_directory(container_data_root() / id, ec);
@@ -67,6 +68,7 @@ void ContainerManager::HandleMethodCall(FlMethodCall* method_call) {
       fl_method_call_respond_success(method_call, result, nullptr);
       return;
     }
+    adopt_legacy_container(id);
     std::error_code ec1, ec2;
     const auto data_dir = container_data_root() / id;
     const auto cache_dir = container_cache_root() / id;
