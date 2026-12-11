@@ -5,7 +5,7 @@ set -euo pipefail
 root="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$root"
 
-for tool in node javac gradle; do
+for tool in node javac gradle g++; do
   command -v "$tool" >/dev/null || { echo "verify: no $tool on PATH" >&2; exit 1; }
 done
 flutter="${FLUTTER:-$(command -v flutter || echo "$(command -v fvm >/dev/null && echo 'fvm flutter')")}"

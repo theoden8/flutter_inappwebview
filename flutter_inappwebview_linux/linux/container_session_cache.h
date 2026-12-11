@@ -18,8 +18,11 @@ namespace flutter_inappwebview_plugin {
 // sessions are cheap and the OS reclaims them on process exit.
 //
 // On-disk layout (created lazily by GetOrCreateContainerSession):
-//   <XDG_DATA_HOME>/flutter_inappwebview/containers/<id>/data
-//   <XDG_CACHE_HOME>/flutter_inappwebview/containers/<id>/cache
+//   <XDG_DATA_HOME>/flutter_inappwebview/<app-id>/containers/<id>/data
+//   <XDG_CACHE_HOME>/flutter_inappwebview/<app-id>/containers/<id>/cache
+// A container still in the folder every app once shared,
+// flutter_inappwebview/containers/<id>, moves here the first time the app
+// names it (adopt_legacy_container).
 //
 // Honored on WPE WebKit 2.40+ (where webkit_network_session_new
 // exists). On older WPE the function is unavailable and the caller
@@ -38,6 +41,16 @@ container_session_cache();
 
 std::filesystem::path container_data_root();
 std::filesystem::path container_cache_root();
+
+// The folder every app on the plugin shared before containers moved under
+// the app's ID.
+std::filesystem::path legacy_container_data_root();
+std::filesystem::path legacy_container_cache_root();
+
+// Moves container `id` out of the shared folder into the app's own, data and
+// cache, unless the app's folder already holds it. Run before any use of the
+// container's folders, so the app reads what it stored before the move.
+void adopt_legacy_container(const std::string& id);
 
 // Returns the cached session for `id`, creating it (and the data /
 // cache directories) on first call. Returns nullptr if the runtime

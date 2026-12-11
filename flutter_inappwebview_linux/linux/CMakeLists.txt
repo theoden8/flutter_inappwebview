@@ -182,6 +182,7 @@ list(APPEND PLUGIN_SOURCES
   "plugin_instance.cc"
   "container_manager.cc"
   "container_session_cache.cc"
+  "legacy_containers.cc"
   "cookie_manager.cc"
   "credential_database.cc"
   "proxy_manager.cc"

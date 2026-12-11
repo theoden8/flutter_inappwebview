@@ -6,6 +6,7 @@
 #include <system_error>
 
 #include "container_session_cache.h"
+#include "legacy_containers.h"
 #include "proxy_manager.h"
 #include "plugin_instance.h"
 #include "utils/flutter.h"
@@ -52,6 +53,7 @@ void ContainerManager::HandleMethodCall(FlMethodCall* method_call) {
 
   if (string_equals(method, "hasContainer")) {
     std::string id = get_fl_map_value<std::string>(args, "containerId", "");
+    if (!id.empty()) adopt_legacy_container(id);
     std::error_code ec;
     bool exists = !id.empty() &&
                   std::filesystem::is_directory(container_data_root() / id, ec);
@@ -67,14 +69,21 @@ void ContainerManager::HandleMethodCall(FlMethodCall* method_call) {
       fl_method_call_respond_success(method_call, result, nullptr);
       return;
     }
-    std::error_code ec1, ec2;
+    adopt_legacy_container(id);
+    std::error_code ec1, ec2, ec3, ec4;
     const auto data_dir = container_data_root() / id;
     const auto cache_dir = container_cache_root() / id;
     bool data_existed = std::filesystem::exists(data_dir, ec1);
     bool cache_existed = std::filesystem::exists(cache_dir, ec1);
     std::filesystem::remove_all(data_dir, ec1);
     std::filesystem::remove_all(cache_dir, ec2);
-    bool deleted = (data_existed || cache_existed) && !ec1 && !ec2;
+    // A copy the move left in the shared folder goes too, so a deleted
+    // container leaves nothing behind.
+    if (is_plain_container_id(id)) {
+      std::filesystem::remove_all(legacy_container_data_root() / id, ec3);
+      std::filesystem::remove_all(legacy_container_cache_root() / id, ec4);
+    }
+    bool deleted = (data_existed || cache_existed) && !ec1 && !ec2 && !ec3 && !ec4;
     // A deleted container takes its proxy with it: one created again under
     // the same id starts from the process-wide override, like any new
     // container.

@@ -24,7 +24,7 @@ fails here before it reaches a WebSpace build.
 - **Debt only shrinks.** A list in a gate fails on a new entry and on a fixed
   one that is still listed.
 
-Needs Node 22, Java 17, Gradle and Flutter (`fvm flutter`, or `FLUTTER`).
+Needs Node 22, Java 17, Gradle, g++ and Flutter (`fvm flutter`, or `FLUTTER`).
 Downloads for the Java check, and the Dart gates' work copies, are cached in
 `~/.cache/fork-verify`.
 
@@ -43,6 +43,7 @@ shape; a fix lands only where a check found something.
 | [codegen](codegen.sh) | a `.g.dart` of the platform interface that is not what its declaration builds: deleted in a copy, built again by `build_runner`, compared byte for byte (a hand edit, or a declaration changed without building) | none |
 | [dart_analyze](dart_analyze.sh) | an analyzer error or warning in any package, each resolved against its siblings as the app's `dependency_overrides` resolve them (a package's own pubspec names the hosted interface, which lacks the fork's types), so an interface change a platform does not follow fails | [dart_analyze_debt.tsv](dart_analyze_debt.tsv) |
 | [declined_window](declined_window.test.mjs) | a window the Dart side declines loaded into the parent webview: the decline body of each platform's window callback, read from source, calling a load (upstream did on iOS, macOS and Linux; webspace_app NESTED-011, EXT-009) | none |
+| [legacy_containers](legacy_containers.test.mjs) | the Linux move of a container out of the folder every app once shared into the app's own: one not named moved, an ID above the folder or with a separator followed, the app's own copy overwritten, the shared folder removed with others still in it, or a move across file systems given up or leaving the old copy; run over real folders, one on a second file system (`/dev/shm`) | none |
 | [patch_ledger](patch_ledger.mjs) | a `[WebSpace fork patch]` site the [ledger](patch_ledger.tsv) does not list, a row whose site is gone, a gate name with no gate, and the held count falling below its floor in [levels.tsv](levels.tsv), or rising without the floor being raised | the owed rows |
 | [settings_seam](settings_seam.mjs) | a key `InAppWebViewSettings.toMap()` sends to a platform its `@SupportedPlatforms` names, which that platform's parser drops: no `case` in Android's `parse()`, no lookup in Linux's constructor, or on iOS and macOS neither a read in `parse()` nor a property Objective-C can see (webspace_app BUG-014, caution 7) | [settings_seam_debt.tsv](settings_seam_debt.tsv) |
 

@@ -1,8 +1,11 @@
 #include "container_session_cache.h"
 
 #include <system_error>
+#include <utility>
 
+#include "legacy_containers.h"
 #include "proxy_manager.h"
+#include "utils/log.h"
 #include "utils/util.h"
 
 namespace flutter_inappwebview_plugin {
@@ -29,10 +32,40 @@ std::filesystem::path container_cache_root() {
          "containers";
 }
 
+std::filesystem::path legacy_container_data_root() {
+  return std::filesystem::path(g_get_user_data_dir()) / "flutter_inappwebview" /
+         "containers";
+}
+
+std::filesystem::path legacy_container_cache_root() {
+  return std::filesystem::path(g_get_user_cache_dir()) /
+         "flutter_inappwebview" / "containers";
+}
+
+void adopt_legacy_container(const std::string& id) {
+  const std::pair<std::filesystem::path, std::filesystem::path> roots[] = {
+      {legacy_container_data_root(), container_data_root()},
+      {legacy_container_cache_root(), container_cache_root()},
+  };
+  for (const auto& [legacy_root, root] : roots) {
+    std::string error;
+    const LegacyMove move = move_legacy_container(legacy_root, root, id, error);
+    if (!error.empty()) {
+      errorLog("ContainerSessionCache: container " + id + ": " + error);
+    } else if (move == LegacyMove::kept_both) {
+      errorLog("ContainerSessionCache: container " + id + " is in both " +
+               legacy_root.string() + " and " + root.string() +
+               "; the first is left in place");
+    }
+  }
+}
+
 WebKitNetworkSession* get_or_create_container_session(const std::string& id) {
   auto& cache = container_session_cache();
   auto it = cache.find(id);
   if (it != cache.end()) return it->second;
+
+  adopt_legacy_container(id);
 
   const auto data_dir = container_data_root() / id / "data";
   const auto cache_dir = container_cache_root() / id / "cache";
