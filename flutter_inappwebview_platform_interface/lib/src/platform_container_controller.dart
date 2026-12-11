@@ -168,7 +168,7 @@ abstract class PlatformContainerController extends PlatformInterface {
       ),
       LinuxPlatform(
         note:
-            "Returns the names of subdirectories under `<XDG_DATA_HOME>/flutter_inappwebview/containers/`. Empty when the directory does not exist.",
+            "Returns the names of subdirectories under `<XDG_DATA_HOME>/flutter_inappwebview/<app-id>/containers/`. Empty when the directory does not exist.",
       ),
     ],
   )
@@ -205,7 +205,7 @@ abstract class PlatformContainerController extends PlatformInterface {
       ),
       LinuxPlatform(
         note:
-            "Checks for `<XDG_DATA_HOME>/flutter_inappwebview/containers/<id>/`.",
+            "Checks for `<XDG_DATA_HOME>/flutter_inappwebview/<app-id>/containers/<id>/`.",
       ),
     ],
   )
@@ -256,7 +256,7 @@ abstract class PlatformContainerController extends PlatformInterface {
       ),
       LinuxPlatform(
         note:
-            "Recursively removes both `<XDG_DATA_HOME>/flutter_inappwebview/containers/<id>/` and `<XDG_CACHE_HOME>/flutter_inappwebview/containers/<id>/`. The container's data is gone after the next process restart; if any WebView is still attached to its `WebKitNetworkSession` the in-memory state of that session is unaffected, except its proxy, which falls back to the app-wide one — dispose those WebViews first.",
+            "Recursively removes both `<XDG_DATA_HOME>/flutter_inappwebview/<app-id>/containers/<id>/` and `<XDG_CACHE_HOME>/flutter_inappwebview/<app-id>/containers/<id>/`. The container's data is gone after the next process restart; if any WebView is still attached to its `WebKitNetworkSession` the in-memory state of that session is unaffected, except its proxy, which falls back to the app-wide one — dispose those WebViews first.",
       ),
     ],
   )

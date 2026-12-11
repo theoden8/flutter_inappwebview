@@ -10,8 +10,8 @@ namespace flutter_inappwebview_plugin {
 class PluginInstance;
 
 // MethodChannel handler for the per-WebView container controller. Wraps
-// the filesystem under <XDG_DATA_HOME>/flutter_inappwebview/containers/
-// and <XDG_CACHE_HOME>/flutter_inappwebview/containers/, since WPE
+// the filesystem under <XDG_DATA_HOME>/flutter_inappwebview/<app-id>/containers/
+// and <XDG_CACHE_HOME>/flutter_inappwebview/<app-id>/containers/, since WPE
 // WebKit's WebKitNetworkSession (the runtime side of container join)
 // is keyed off these directories rather than a registry maintained by
 // the platform.

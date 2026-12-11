@@ -24,8 +24,8 @@ class LinuxContainerControllerCreationParams
 ///{@macro flutter_inappwebview_platform_interface.PlatformContainerController}
 ///
 /// Linux implementation. Containers are filesystem-backed: data lives
-/// under `<XDG_DATA_HOME>/flutter_inappwebview/containers/<id>/data` and
-/// cache under `<XDG_CACHE_HOME>/flutter_inappwebview/containers/<id>/cache`.
+/// under `<XDG_DATA_HOME>/flutter_inappwebview/<app-id>/containers/<id>/data` and
+/// cache under `<XDG_CACHE_HOME>/flutter_inappwebview/<app-id>/containers/<id>/cache`.
 class LinuxContainerController extends PlatformContainerController {
   static const MethodChannel _channel = MethodChannel(
     'com.pichillilorenzo/flutter_inappwebview_containercontroller',
