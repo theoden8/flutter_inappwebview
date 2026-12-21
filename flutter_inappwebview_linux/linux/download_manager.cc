@@ -92,7 +92,7 @@ void DownloadManager::answered(WebKitDownload* download, std::optional<std::stri
       break;
     }
   }
-  it->second.answer = std::move(path);
+  it->second.answer.emplace(std::move(path));
   // A cancel needs no destination; a path waits for WebKit to ask for one.
   if (!it->second.answer->has_value() || it->second.destinationAsked) {
     place(download, it->second);
