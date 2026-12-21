@@ -18,7 +18,14 @@ class DownloadStartResponse_ {
   ///Action to take for the download request.
   ///
   ///If canceled, the download save dialog is not displayed regardless of the [handled] property.
-  @SupportedPlatforms(platforms: [WindowsPlatform()])
+  @SupportedPlatforms(
+    platforms: [
+      WindowsPlatform(),
+      IOSPlatform(),
+      MacOSPlatform(),
+      LinuxPlatform(),
+    ],
+  )
   DownloadStartResponseAction_? action;
 
   ///The path to the file.
@@ -27,7 +34,18 @@ class DownloadStartResponse_ {
   ///including the file name, and that the path does not point to an existing file.
   ///If the path points to an existing file, the file will be overwritten.
   ///If the directory does not exist, it is created.
-  @SupportedPlatforms(platforms: [WindowsPlatform()])
+  ///
+  ///[WebSpace fork patch] On iOS, macOS and Linux, WebKit writes the download
+  ///here and reports it through `WebKitDownloads`; without a path it is
+  ///cancelled.
+  @SupportedPlatforms(
+    platforms: [
+      WindowsPlatform(),
+      IOSPlatform(),
+      MacOSPlatform(),
+      LinuxPlatform(),
+    ],
+  )
   String? resultFilePath;
 
   DownloadStartResponse_({

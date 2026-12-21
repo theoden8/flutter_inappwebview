@@ -8,16 +8,20 @@
 
 namespace flutter_inappwebview_plugin {
 
-enum class DownloadStartResponseAction { CANCEL = 0, ALLOW = 1 };
+enum class DownloadStartResponseAction { CANCEL = 0 };
 
 class DownloadStartResponse {
  public:
-  DownloadStartResponseAction action;
-  std::optional<std::string> destinationPath;
+  std::optional<DownloadStartResponseAction> action;
+  std::optional<std::string> resultFilePath;
 
   DownloadStartResponse();
   DownloadStartResponse(FlValue* map);
   ~DownloadStartResponse() = default;
+
+  // [WebSpace fork patch] Where WebKit writes the download: the path the
+  // answer names, or none when it names none or cancels.
+  std::optional<std::string> keptAt() const;
 };
 
 }  // namespace flutter_inappwebview_plugin

@@ -14,7 +14,12 @@ class DownloadStartResponseAction_ {
 
   ///Cancel the download.
   @EnumSupportedPlatforms(
-    platforms: [EnumWindowsPlatform(value: 0), EnumLinuxPlatform(value: 0)],
+    platforms: [
+      EnumWindowsPlatform(value: 0),
+      EnumLinuxPlatform(value: 0),
+      EnumIOSPlatform(value: 0),
+      EnumMacOSPlatform(value: 0),
+    ],
   )
   static const CANCEL = const DownloadStartResponseAction_._internal(0);
 }

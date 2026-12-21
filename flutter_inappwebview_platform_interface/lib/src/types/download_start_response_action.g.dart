@@ -22,6 +22,8 @@ class DownloadStartResponseAction {
   ///**Officially Supported Platforms/Implementations**:
   ///- Windows WebView2
   ///- Linux WPE WebKit
+  ///- iOS WKWebView
+  ///- macOS WKWebView
   static final CANCEL = DownloadStartResponseAction._internalMultiPlatform(
     0,
     () {
@@ -29,6 +31,10 @@ class DownloadStartResponseAction {
         case TargetPlatform.windows:
           return 0;
         case TargetPlatform.linux:
+          return 0;
+        case TargetPlatform.iOS:
+          return 0;
+        case TargetPlatform.macOS:
           return 0;
         default:
           break;

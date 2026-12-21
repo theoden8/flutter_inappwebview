@@ -37,6 +37,8 @@ public class InAppWebViewFlutterPlugin: NSObject, FlutterPlugin {
     var printJobManager: PrintJobManager?
     var proxyManager: Any?
     var containerManager: Any?
+    // [WebSpace fork patch] The downloads WebKit keeps.
+    var downloadManager: Any?
     
     var webViewControllers: [String: InAppBrowserWebViewController?] = [:]
     var safariViewControllers: [String: Any?] = [:]
@@ -62,6 +64,9 @@ public class InAppWebViewFlutterPlugin: NSObject, FlutterPlugin {
         }
         webAuthenticationSessionManager = WebAuthenticationSessionManager(plugin: self)
         printJobManager = PrintJobManager(plugin: self)
+        if #available(iOS 14.5, *) {
+            downloadManager = DownloadManager(plugin: self)
+        }
         if #available(iOS 17.0, *) {
             proxyManager = ProxyManager(plugin: self)
             containerManager = ContainerManager(plugin: self)
@@ -97,6 +102,10 @@ public class InAppWebViewFlutterPlugin: NSObject, FlutterPlugin {
         webAuthenticationSessionManager = nil
         printJobManager?.dispose()
         printJobManager = nil
+        if #available(iOS 14.5, *) {
+            (downloadManager as? DownloadManager)?.dispose()
+            downloadManager = nil
+        }
         if #available(iOS 17.0, *) {
             (proxyManager as? ProxyManager)?.dispose()
             proxyManager = nil

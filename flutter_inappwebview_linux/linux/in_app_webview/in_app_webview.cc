@@ -8,6 +8,7 @@
 #include "in_app_webview.h"
 
 #include "../container_session_cache.h"
+#include "../download_manager.h"
 #include "../content_blocker/content_rule_list_store.h"
 #include "../proxy_manager.h"
 
@@ -7353,49 +7354,23 @@ void InAppWebView::OnDownloadStarted(WebKitNetworkSession* network_session,
                                      gpointer user_data) {
   auto* self = static_cast<InAppWebView*>(user_data);
 
-  // Check if download callback is enabled via settings
-  if (!self->settings_ || !self->settings_->useOnDownloadStart) {
-    // If not enabled, just cancel the download since we don't handle it
+  // [WebSpace fork patch] download-started is the session's, so every
+  // webview sharing it hears every download: only the one that started it
+  // answers. One no webview started is cancelled, as before.
+  WebKitWebView* origin = webkit_download_get_web_view(download);
+  if (origin != nullptr && origin != self->webview_) {
+    return;
+  }
+
+  if (origin == nullptr || !self->settings_ || !self->settings_->useOnDownloadStart ||
+      !self->channel_delegate_ || !self->plugin_ || !self->plugin_->downloadManager) {
     webkit_download_cancel(download);
     return;
   }
 
-  if (!self->channel_delegate_) {
-    webkit_download_cancel(download);
-    return;
-  }
-
-  // Create DownloadStartRequest from WebKitDownload
-  auto request = std::make_unique<DownloadStartRequest>(download);
-
-  // Create callback for async response
-  auto callback = std::make_unique<WebViewChannelDelegate::DownloadStartCallback>();
-
-  // Keep download reference alive during async callback
-  g_object_ref(download);
-
-  callback->nonNullSuccess = [download](DownloadStartResponse response) -> bool {
-    // Cancel the download regardless of response - we just notify Dart
-    // The Dart side is responsible for handling the actual download if needed
-    webkit_download_cancel(download);
-    g_object_unref(download);
-    return false;  // Return false to prevent defaultBehaviour from running
-  };
-
-  callback->defaultBehaviour = [download](const std::optional<DownloadStartResponse>& response) {
-    // Default: cancel the download
-    webkit_download_cancel(download);
-    g_object_unref(download);
-  };
-
-  callback->error = [download](const std::string& code, const std::string& message) {
-    debugLog("Error in onDownloadStarting: " + code + " - " + message);
-    webkit_download_cancel(download);
-    g_object_unref(download);
-  };
-
-  // Call onDownloadStarting to match the Dart side callback
-  self->channel_delegate_->onDownloadStarting(std::move(request), std::move(callback));
+  // [WebSpace fork patch] The plugin keeps the download and asks the app
+  // where to write it, rather than cancelling it.
+  self->plugin_->downloadManager->adopt(download, *self->channel_delegate_);
 }
 
 // NOTE: OnMotionNotify and OnNotifyFavicon have been removed because:

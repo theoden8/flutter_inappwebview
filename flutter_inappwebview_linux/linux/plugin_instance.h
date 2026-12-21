@@ -8,6 +8,7 @@ namespace flutter_inappwebview_plugin {
 
 // Forward declarations
 class ContainerManager;
+class DownloadManager;
 class InAppWebViewManager;
 class HeadlessInAppWebViewManager;
 class InAppBrowserManager;
@@ -55,6 +56,7 @@ public:
   CredentialDatabase* credentialDatabase = nullptr;
   ProxyManager* proxyManager = nullptr;
   ContainerManager* containerManager = nullptr;
+  DownloadManager* downloadManager = nullptr;  // [WebSpace fork patch]
   WebStorageManager* webStorageManager = nullptr;
   WebViewEnvironment* webViewEnvironment = nullptr;
 

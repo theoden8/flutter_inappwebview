@@ -14,6 +14,9 @@ class DownloadStartResponse {
   ///
   ///**Officially Supported Platforms/Implementations**:
   ///- Windows WebView2
+  ///- iOS WKWebView
+  ///- macOS WKWebView
+  ///- Linux WPE WebKit
   DownloadStartResponseAction? action;
 
   ///Set this flag to `true` to hide the default download dialog for this download.
@@ -31,8 +34,15 @@ class DownloadStartResponse {
   ///If the path points to an existing file, the file will be overwritten.
   ///If the directory does not exist, it is created.
   ///
+  ///[WebSpace fork patch] On iOS, macOS and Linux, WebKit writes the download
+  ///here and reports it through `WebKitDownloads`; without a path it is
+  ///cancelled.
+  ///
   ///**Officially Supported Platforms/Implementations**:
   ///- Windows WebView2
+  ///- iOS WKWebView
+  ///- macOS WKWebView
+  ///- Linux WPE WebKit
   String? resultFilePath;
   DownloadStartResponse({
     this.action,

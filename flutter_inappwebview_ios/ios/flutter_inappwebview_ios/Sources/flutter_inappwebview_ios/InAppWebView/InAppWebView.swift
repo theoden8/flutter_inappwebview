@@ -2164,6 +2164,12 @@ public class InAppWebView: WKWebView, UIScrollViewDelegate, WKUIDelegate,
     
     @available(iOS 14.5, *)
     public func webView(_ webView: WKWebView, navigationResponse: WKNavigationResponse, didBecome download: WKDownload) {
+        // [WebSpace fork patch] The plugin keeps the download and asks the app
+        // where to write it (DownloadManager), rather than cancelling it.
+        if let downloads = plugin?.downloadManager as? DownloadManager {
+            downloads.adopt(download)
+            return
+        }
         let response = navigationResponse.response
         if let url = response.url, let useOnDownloadStart = settings?.useOnDownloadStart, useOnDownloadStart {
             let downloadStartRequest = DownloadStartRequest(url: url.absoluteString,
@@ -2259,6 +2265,12 @@ public class InAppWebView: WKWebView, UIScrollViewDelegate, WKUIDelegate,
                 let mimeType = navigationResponse.response.mimeType
                 if let url = navigationResponse.response.url, navigationResponse.isForMainFrame {
                     if url.scheme != "file", mimeType != nil, !mimeType!.starts(with: "text/") {
+                        // [WebSpace fork patch] Downloaded by WebKit, as above.
+                        if #available(iOS 14.5, *), plugin?.downloadManager is DownloadManager,
+                           useOnNavigationResponse == nil || !useOnNavigationResponse! {
+                            decisionHandler(.download)
+                            return
+                        }
                         let downloadStartRequest = DownloadStartRequest(url: url.absoluteString,
                                                                         userAgent: nil,
                                                                         contentDisposition: nil,
