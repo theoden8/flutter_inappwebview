@@ -1369,20 +1369,43 @@ public class InAppWebView: WKWebView, WKUIDelegate,
         download.delegate = nil
     }
     
+    @available(macOS 11.3, *)
+    public func webView(_ webView: WKWebView, navigationAction: WKNavigationAction, didBecome download: WKDownload) {
+        // [WebSpace fork patch] A link the page marked as a download (its
+        // `download` attribute, clicked by the user or by script) is kept as
+        // a navigation response's is.
+        if let downloads = plugin?.downloadManager as? DownloadManager {
+            downloads.adopt(download)
+            return
+        }
+        download.cancel { _ in }
+    }
+    
     public func webView(_ webView: WKWebView,
                  decidePolicyFor navigationAction: WKNavigationAction,
                  decisionHandler: @escaping (WKNavigationActionPolicy) -> Void) {
+        // [WebSpace fork patch] A navigation the page marked as a download
+        // becomes one when the app allows it, so WebKit keeps it rather than
+        // loading a file, or a blob: URL, as a page.
+        let decide = { (policy: WKNavigationActionPolicy) in
+            if #available(macOS 11.3, *), policy == .allow, navigationAction.shouldPerformDownload,
+               self.settings?.useOnDownloadStart == true, self.plugin?.downloadManager is DownloadManager {
+                decisionHandler(.download)
+            } else {
+                decisionHandler(policy)
+            }
+        }
         var decisionHandlerCalled = false
         let callback = WebViewChannelDelegate.ShouldOverrideUrlLoadingCallback()
         callback.nonNullSuccess = { (response: WKNavigationActionPolicy) in
             decisionHandlerCalled = true
-            decisionHandler(response)
+            decide(response)
             return false
         }
         callback.defaultBehaviour = { (response: WKNavigationActionPolicy?) in
             if !decisionHandlerCalled {
                 decisionHandlerCalled = true
-                decisionHandler(.allow)
+                decide(.allow)
             }
         }
         callback.error = { [weak callback] (code: String, message: String?, details: Any?) in
